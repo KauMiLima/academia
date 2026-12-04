@@ -1,0 +1,88 @@
+// Cada exercício usa uma "faixa" da progressão dupla:
+// quantas séries, mínimo e máximo de repetições, quanto peso subir (kg)
+// e quanto tempo descansar entre as séries (segundos).
+const composto = { series: 3, repMin: 6, repMax: 10, incremento: 2.5, descanso: 120 }
+const isolado = { series: 3, repMin: 10, repMax: 15, incremento: 2, descanso: 75 }
+
+// Faixa usada nos exercícios que você digita (dá pra mudar aqui)
+export const faixaPadrao = { series: 3, repMin: 8, repMax: 12, incremento: 2.5, descanso: 90 }
+
+export const grupos = [
+  {
+    id: 'peito',
+    nome: 'Peito',
+    exercicios: [
+      { id: 'supino-reto', nome: 'Supino reto (barra)', ...composto },
+      { id: 'supino-inclinado', nome: 'Supino inclinado (halteres)', ...composto, incremento: 2 },
+      { id: 'crucifixo-maquina', nome: 'Crucifixo (máquina)', ...isolado, incremento: 5 },
+      { id: 'crossover', nome: 'Crossover (polia)', ...isolado, incremento: 2.5 },
+    ],
+  },
+  {
+    id: 'costas',
+    nome: 'Costas',
+    exercicios: [
+      { id: 'puxada-frontal', nome: 'Puxada frontal', ...composto, incremento: 5 },
+      { id: 'remada-curvada', nome: 'Remada curvada (barra)', ...composto },
+      { id: 'remada-baixa', nome: 'Remada baixa (máquina)', ...composto, incremento: 5 },
+      { id: 'pulldown-corda', nome: 'Pulldown com corda', ...isolado, incremento: 2.5 },
+    ],
+  },
+  {
+    id: 'ombros',
+    nome: 'Ombros',
+    exercicios: [
+      { id: 'desenvolvimento', nome: 'Desenvolvimento (halteres)', ...composto, incremento: 2 },
+      { id: 'elevacao-lateral', nome: 'Elevação lateral', ...isolado, repMin: 12, repMax: 20, incremento: 1 },
+      { id: 'crucifixo-inverso', nome: 'Crucifixo inverso', ...isolado, repMin: 12, repMax: 20, incremento: 1 },
+    ],
+  },
+  {
+    id: 'biceps',
+    nome: 'Bíceps',
+    exercicios: [
+      { id: 'rosca-direta', nome: 'Rosca direta (barra)', ...isolado, repMin: 8, repMax: 12 },
+      { id: 'rosca-alternada', nome: 'Rosca alternada', ...isolado, repMin: 8, repMax: 12 },
+      { id: 'rosca-martelo', nome: 'Rosca martelo', ...isolado, repMin: 8, repMax: 12 },
+    ],
+  },
+  {
+    id: 'triceps',
+    nome: 'Tríceps',
+    exercicios: [
+      { id: 'triceps-corda', nome: 'Tríceps corda (polia)', ...isolado, incremento: 2.5 },
+      { id: 'triceps-testa', nome: 'Tríceps testa', ...isolado, repMin: 8, repMax: 12 },
+      { id: 'triceps-frances', nome: 'Tríceps francês', ...isolado, repMin: 8, repMax: 12 },
+    ],
+  },
+  {
+    id: 'pernas',
+    nome: 'Pernas',
+    exercicios: [
+      { id: 'agachamento', nome: 'Agachamento livre', ...composto, descanso: 150 },
+      { id: 'leg-press', nome: 'Leg press', ...composto, repMin: 8, repMax: 12, incremento: 10 },
+      { id: 'extensora', nome: 'Cadeira extensora', ...isolado, incremento: 5 },
+      { id: 'flexora', nome: 'Mesa flexora', ...isolado, incremento: 5 },
+      { id: 'stiff', nome: 'Stiff', ...composto, repMin: 8, repMax: 12 },
+      { id: 'elevacao-pelvica', nome: 'Elevação pélvica', ...composto, repMin: 8, repMax: 12, incremento: 5 },
+      { id: 'panturrilha', nome: 'Panturrilha em pé', ...isolado, repMin: 12, repMax: 20, incremento: 5, descanso: 60 },
+    ],
+  },
+  {
+    id: 'abdomen',
+    nome: 'Abdômen',
+    exercicios: [
+      { id: 'abdominal-polia', nome: 'Abdominal na polia', ...isolado, incremento: 2.5, descanso: 60 },
+      { id: 'abdominal-infra', nome: 'Elevação de pernas', ...isolado, repMin: 10, repMax: 20, incremento: 1, descanso: 60 },
+    ],
+  },
+]
+
+// Acha um exercício pelo id em qualquer grupo
+export function acharExercicio(id) {
+  for (const grupo of grupos) {
+    const ex = grupo.exercicios.find((e) => e.id === id)
+    if (ex) return ex
+  }
+  return null
+}

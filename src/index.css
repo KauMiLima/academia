@@ -1,0 +1,54 @@
+/* Base: cores, fonte e reset */
+:root {
+  --fundo: #0e0f11;
+  --superficie: #17191c;
+  --superficie-2: #202328;
+  --borda: #2b2f35;
+  --texto: #f2f3f5;
+  --texto-suave: #9aa0a8;
+  --destaque: #c6f432;
+  --destaque-texto: #11140a;
+  --carga: #c6f432;
+  --reps: #5ab0ff;
+  --manter: #ffb547;
+  --novo: #b79cff;
+  --raio: 14px;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

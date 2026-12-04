@@ -1,0 +1,34 @@
+import { lerHistorico } from '../armazenamento'
+import { formatarDataLonga, resumirSeries } from '../formatar'
+
+export default function Historico({ onVoltar }) {
+  const sessoes = lerHistorico()
+
+  return (
+    <div className="tela">
+      <header className="topo">
+        <button className="link" onClick={onVoltar}>
+          ← Voltar
+        </button>
+        <h1 className="topo-titulo">Histórico</h1>
+        <span />
+      </header>
+
+      {sessoes.length === 0 && <p className="dica">Nenhum treino salvo ainda.</p>}
+
+      {sessoes.map((sessao) => (
+        <section key={sessao.data} className="cartao">
+          <p className="cartao-titulo">{formatarDataLonga(sessao.data)}</p>
+          <ul className="historico-lista">
+            {sessao.exercicios.map((e) => (
+              <li key={e.id}>
+                <span className="exercicio-nome">{e.nome}</span>
+                <span className="exercicio-detalhe">{resumirSeries(e.series)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}

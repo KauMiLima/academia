@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react'
+import { tocarAlarme } from '../alarme'
+
+// Timer de descanso.
+// Em vez de contar segundo a segundo, guardamos o horário em que o descanso
+// TERMINA. Assim, se o celular pausar o app, a conta continua certa.
+export function useDescanso() {
+  const [fimEm, setFimEm] = useState(null)
+  const [total, setTotal] = useState(0)
+  const [agora, setAgora] = useState(() => Date.now())
+  const [tocando, setTocando] = useState(false)
+
+  // Atualiza o relógio enquanto o descanso está rodando
+  useEffect(() => {
+    if (!fimEm) return
+    const id = setInterval(() => setAgora(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [fimEm])
+
+  const restante = fimEm ? Math.max(0, Math.ceil((fimEm - agora) / 1000)) : 0
+
+  // Chegou a zero: dispara o alarme
+  useEffect(() => {
+    if (fimEm && restante === 0) {
+      setFimEm(null)
+      setTocando(true)
+    }
+  }, [fimEm, restante])
+
+  // Alarme repete até você parar (ou por 30 segundos)
+  useEffect(() => {
+    if (!tocando) return
+    tocarAlarme()
+    const repetir = setInterval(tocarAlarme, 1500)
+    const desligar = setTimeout(() => setTocando(false), 30000)
+    return () => {
+      clearInterval(repetir)
+      clearTimeout(desligar)
+    }
+  }, [tocando])
+
+  function iniciar(segundos) {
+    const agoraMesmo = Date.now()
+    setTocando(false)
+    setAgora(agoraMesmo)
+    setTotal(segundos)
+    setFimEm(agoraMesmo + segundos * 1000)
+  }
+
+  function somar(segundos) {
+    setFimEm((fim) => (fim ? fim + segundos * 1000 : fim))
+    setTotal((t) => t + segundos)
+  }
+
+  function parar() {
+    setFimEm(null)
+    setTocando(false)
+  }
+
+  return { ativo: fimEm !== null, restante, total, tocando, iniciar, somar, parar }
+}
