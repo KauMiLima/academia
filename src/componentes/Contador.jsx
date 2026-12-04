@@ -1,8 +1,33 @@
+import { useState } from 'react'
+
+// "22,5" -> 22.5  |  "" -> ""
+function lerNumero(texto) {
+  const limpo = texto.replace(',', '.').trim()
+  if (limpo === '' || limpo === '.') return ''
+  const n = Number(limpo)
+  return Number.isNaN(n) ? '' : n
+}
+
+// 22.5 -> "22,5"
+const mostrar = (n) => (n === '' || n == null ? '' : String(n).replace('.', ','))
+
 // Campo numérico com botões − e + (mais fácil de usar com a mão suada 😅)
+// Dá pra digitar qualquer valor (ex.: 22,5); os botões andam de "passo" em "passo".
 export default function Contador({ rotulo, valor, passo, onChange, sufixo, decimal = false }) {
+  // Guardamos o texto digitado para não "comer" a vírgula enquanto você digita
+  const [texto, setTexto] = useState(mostrar(valor))
+
+  function digitar(e) {
+    const permitido = decimal ? /^[0-9]*[.,]?[0-9]*$/ : /^[0-9]*$/
+    if (!permitido.test(e.target.value)) return
+    setTexto(e.target.value)
+    onChange(lerNumero(e.target.value))
+  }
+
   function mudar(delta) {
-    const atual = Number(valor) || 0
-    const novo = Math.max(0, Math.round((atual + delta) * 10) / 10)
+    const atual = Number(lerNumero(texto)) || 0
+    const novo = Math.max(0, Math.round((atual + delta) * 100) / 100)
+    setTexto(mostrar(novo))
     onChange(novo)
   }
 
@@ -15,13 +40,12 @@ export default function Contador({ rotulo, valor, passo, onChange, sufixo, decim
         </button>
         <div className="contador-campo">
           <input
-            type="number"
+            type="text"
             inputMode={decimal ? 'decimal' : 'numeric'}
-            step={passo}
-            min="0"
-            value={valor}
+            value={texto}
             placeholder="0"
-            onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+            onChange={digitar}
+            onFocus={(e) => e.target.select()}
           />
           {sufixo && <span className="contador-sufixo">{sufixo}</span>}
         </div>

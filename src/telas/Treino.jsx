@@ -5,7 +5,7 @@ import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
 import { avaliarSerie, proximoTreino } from '../logica/progressao'
 import { prepararAudio } from '../alarme'
-import { formatarData, formatarTempo, resumirSeries } from '../formatar'
+import { formatarData, formatarTempo, kg, resumirSeries } from '../formatar'
 
 export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const descanso = useDescanso()
@@ -86,7 +86,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
             <li key={i} className={`serie serie-${s.tipo}`}>
               <span className="serie-numero">{i + 1}</span>
               <span>
-                {s.peso} kg × {s.reps}
+                {kg(s.peso)} × {s.reps}
               </span>
             </li>
           ))}
@@ -147,17 +147,17 @@ function FormularioSerie({ ex, onRegistrar }) {
   }
 
   return (
-    <form className="cartao" onSubmit={enviar}>
+    <form className="cartao" onSubmit={enviar} noValidate>
       <p className="cartao-titulo">
         Série {numeroSerie} de {ex.series}
       </p>
       <p className="meta">
-        Meta: <strong>{ex.meta.peso != null ? `${ex.meta.peso} kg` : 'peso livre'}</strong> ×{' '}
+        Meta: <strong>{ex.meta.peso != null ? kg(ex.meta.peso) : 'peso livre'}</strong> ×{' '}
         <strong>{ex.meta.reps} reps</strong>
       </p>
 
       <div className="contadores">
-        <Contador rotulo="Peso" valor={peso} passo={ex.incremento} onChange={setPeso} sufixo="kg" decimal />
+        <Contador rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
         <Contador rotulo="Reps feitas" valor={reps} passo={1} onChange={setReps} />
       </div>
 

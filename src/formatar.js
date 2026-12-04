@@ -1,3 +1,6 @@
+// 42.5 -> "42,5 kg"
+export const kg = (n) => `${Number(n).toLocaleString('pt-BR')} kg`
+
 export function formatarTempo(segundos) {
   const m = Math.floor(segundos / 60)
   const s = segundos % 60
@@ -25,5 +28,5 @@ export function resumirSeries(series) {
     if (ultimo && ultimo.peso === s.peso) ultimo.reps.push(s.reps)
     else blocos.push({ peso: s.peso, reps: [s.reps] })
   }
-  return blocos.map((b) => `${b.peso} kg × ${b.reps.join(', ')}`).join(' · ')
+  return blocos.map((b) => `${kg(b.peso)} × ${b.reps.join(', ')}`).join(' · ')
 }

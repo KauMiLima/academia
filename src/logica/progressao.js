@@ -1,3 +1,5 @@
+import { kg } from '../formatar'
+
 // "Cérebro" do app: regras da progressão dupla.
 // 1) Fica no mesmo peso e vai subindo as repetições até o topo da faixa (repMax).
 // 2) Quando bate o topo em todas as séries, sobe o peso e volta para repMin.
@@ -26,7 +28,7 @@ export function avaliarSerie(ex, meta, feito) {
     const novoPeso = arredondar(peso + ex.incremento)
     return {
       tipo: 'carga',
-      texto: `Bateu ${reps} reps, o topo da faixa! Sobe para ${novoPeso} kg.`,
+      texto: `Bateu ${reps} reps, o topo da faixa! Sobe para ${kg(novoPeso)}.`,
       proxima: { peso: novoPeso, reps: ex.repMin },
     }
   }
@@ -35,14 +37,14 @@ export function avaliarSerie(ex, meta, feito) {
     const novasReps = Math.min(reps + 1, ex.repMax)
     return {
       tipo: 'reps',
-      texto: `Meta batida! Mantém ${peso} kg e tenta ${novasReps} reps.`,
+      texto: `Meta batida! Mantém ${kg(peso)} e tenta ${novasReps} reps.`,
       proxima: { peso, reps: novasReps },
     }
   }
 
   return {
     tipo: 'manter',
-    texto: `Faltaram ${meta.reps - reps} reps. Mantém ${peso} kg e tenta ${meta.reps} de novo.`,
+    texto: `Faltaram ${meta.reps - reps} reps. Mantém ${kg(peso)} e tenta ${meta.reps} de novo.`,
     proxima: { peso, reps: meta.reps },
   }
 }
@@ -60,7 +62,7 @@ export function proximoTreino(ex, series) {
       peso: novoPeso,
       reps: ex.repMin,
       tipo: 'carga',
-      texto: `Você fez ${ex.repMax} reps em todas as séries com ${pesoTopo} kg. Próximo treino: ${novoPeso} kg.`,
+      texto: `Você fez ${ex.repMax} reps em todas as séries com ${kg(pesoTopo)}. Próximo treino: ${kg(novoPeso)}.`,
     }
   }
 
@@ -69,7 +71,7 @@ export function proximoTreino(ex, series) {
       peso: pesoTopo,
       reps: ex.repMin,
       tipo: 'manter',
-      texto: `Mantém ${pesoTopo} kg e tenta chegar em ${ex.repMin} reps em todas as séries.`,
+      texto: `Mantém ${kg(pesoTopo)} e tenta chegar em ${ex.repMin} reps em todas as séries.`,
     }
   }
 
@@ -78,6 +80,6 @@ export function proximoTreino(ex, series) {
     peso: pesoTopo,
     reps,
     tipo: 'reps',
-    texto: `Mantém ${pesoTopo} kg e tenta ${reps} reps em todas as séries.`,
+    texto: `Mantém ${kg(pesoTopo)} e tenta ${reps} reps em todas as séries.`,
   }
 }
