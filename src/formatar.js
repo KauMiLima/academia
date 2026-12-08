@@ -1,6 +1,26 @@
 // 42.5 -> "42,5 kg"
 export const kg = (n) => `${Number(n).toLocaleString('pt-BR')} kg`
 
+// 8.5 -> "8,5"
+const numero = (n) => Number(n).toLocaleString('pt-BR')
+
+// Intensidade do cardio: "8,5 km/h" ou "nível 6"
+export function intensidade(n, nome, unidade) {
+  if (n === '' || n == null) return ''
+  return unidade ? `${numero(n)} ${unidade}` : `${nome.toLowerCase()} ${numero(n)}`
+}
+
+// "25 min · 8 km/h · 3,2 km"
+export function resumirCardio(s) {
+  return [
+    `${numero(s.tempo)} min`,
+    intensidade(s.intensidade, s.intensidadeNome, s.unidade),
+    s.distancia ? `${numero(s.distancia)} km` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 export function formatarTempo(segundos) {
   const m = Math.floor(segundos / 60)
   const s = segundos % 60
@@ -22,6 +42,8 @@ export function formatarDataLonga(timestamp) {
 
 // "40 kg × 10, 10, 9" (ou "40 kg × 10 · 42 kg × 8" quando o peso muda)
 export function resumirSeries(series) {
+  if (series[0]?.tempo != null) return series.map(resumirCardio).join(' | ')
+
   const blocos = []
   for (const s of series) {
     const ultimo = blocos[blocos.length - 1]

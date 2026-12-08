@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { grupos, faixaPadrao } from '../dados/exercicios'
+import { grupos, faixaCardio, faixaPadrao } from '../dados/exercicios'
 import {
   apagarTreinoSalvo,
   lerMeusExercicios,
@@ -13,6 +13,7 @@ import {
 import { formatarData, resumirSeries } from '../formatar'
 import { ultimoBackup } from '../backup'
 import Corpo from '../componentes/Corpo'
+import IconeCardio from '../componentes/IconeCardio'
 import NomeTreino from '../componentes/NomeTreino'
 
 export default function Inicio({ onComecar, onHistorico }) {
@@ -46,7 +47,8 @@ export default function Inicio({ onComecar, onHistorico }) {
   }
 
   function adicionarExercicio(grupoId, nome) {
-    const novo = { id: `meu-${Date.now()}`, nome, grupo: grupoId, meu: true, ...faixaPadrao }
+    const faixa = grupoId === 'cardio' ? faixaCardio : faixaPadrao
+    const novo = { id: `meu-${Date.now()}`, nome, grupo: grupoId, meu: true, ...faixa }
     salvarMeuExercicio(novo)
     setMeusExercicios((atual) => [...atual, novo])
     setEscolhidos((atual) => [...atual, novo.id]) // já entra no treino
@@ -191,7 +193,11 @@ export default function Inicio({ onComecar, onHistorico }) {
                 onClick={() => alternarGrupo(g.id)}
                 aria-pressed={ativo}
               >
-                <Corpo destaque={[g.id]} lado={g.lado} titulo={g.nome} />
+                {g.id === 'cardio' ? (
+                  <IconeCardio />
+                ) : (
+                  <Corpo destaque={[g.id]} lado={g.lado} titulo={g.nome} />
+                )}
                 <span className="grupo-cartao-nome">{g.nome}</span>
                 {ativo && <span className="grupo-cartao-check">✓</span>}
               </button>
@@ -222,7 +228,9 @@ export default function Inicio({ onComecar, onHistorico }) {
                         <span className="exercicio-detalhe">
                           {ultima
                             ? `${formatarData(ultima.data)}: ${resumirSeries(ultima.series)}`
-                            : `${ex.series} × ${ex.repMin}–${ex.repMax} reps`}
+                            : ex.tipo === 'tempo'
+                              ? `${ex.tempoMin}–${ex.tempoMax} min`
+                              : `${ex.series} × ${ex.repMin}–${ex.repMax} reps`}
                         </span>
                       </span>
                     </button>

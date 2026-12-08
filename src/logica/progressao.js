@@ -1,4 +1,5 @@
 import { kg } from '../formatar'
+import { metaInicialCardio, recalcularCardio } from './cardio'
 
 // "Cérebro" do app: regras da progressão dupla.
 // 1) Fica no mesmo peso e vai subindo as repetições até o topo da faixa (repMax).
@@ -12,6 +13,7 @@ const arredondar = (n) => Math.round(n * 10) / 10
 
 // Meta da primeira série de um exercício, olhando o último treino dele
 export function metaInicial(ex, ultimaVez) {
+  if (ex.tipo === 'tempo') return metaInicialCardio(ex, ultimaVez)
   if (!ultimaVez || ultimaVez.series.length === 0) {
     return {
       peso: null,
@@ -91,6 +93,7 @@ export function proximoTreino(ex, series) {
 // Usado ao registrar, corrigir ou apagar uma série: cada série é reavaliada
 // em ordem, então a meta da próxima série e a do próximo treino ficam certas.
 export function recalcularExercicio(ex, series) {
+  if (ex.tipo === 'tempo') return recalcularCardio(ex, series)
   let meta = ex.metaInicial
   const feitas = series.map(({ peso, reps }) => {
     const avaliacao = avaliarSerie(ex, meta, { peso, reps })

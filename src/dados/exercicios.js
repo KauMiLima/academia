@@ -4,6 +4,21 @@
 const composto = { series: 3, repMin: 6, repMax: 10, incremento: 2.5, descanso: 120 }
 const isolado = { series: 3, repMin: 10, repMax: 15, incremento: 2, descanso: 75 }
 
+// Cardio não usa peso × reps: progride pelo TEMPO e depois pela INTENSIDADE.
+// Fica no mesmo nível subindo o tempo (tempoMin -> tempoMax, de passoTempo em passoTempo);
+// quando chega no tempoMax, sobe a intensidade e volta pro tempoMin.
+export const faixaCardio = {
+  tipo: 'tempo',
+  series: 1,
+  tempoMin: 20,
+  tempoMax: 30,
+  passoTempo: 5,
+  intensidadeNome: 'Nível',
+  unidade: '',
+  passoIntensidade: 1,
+  descanso: 0,
+}
+
 // Faixa usada nos exercícios que você digita (dá pra mudar aqui)
 export const faixaPadrao = { series: 3, repMin: 8, repMax: 12, incremento: 2.5, descanso: 90 }
 
@@ -72,6 +87,18 @@ export const grupos = [
       { id: 'stiff', nome: 'Stiff', ...composto, repMin: 8, repMax: 12 },
       { id: 'elevacao-pelvica', nome: 'Elevação pélvica', ...composto, repMin: 8, repMax: 12, incremento: 5 },
       { id: 'panturrilha', nome: 'Panturrilha em pé', ...isolado, repMin: 12, repMax: 20, incremento: 5, descanso: 60 },
+    ],
+  },
+  {
+    id: 'cardio',
+    nome: 'Cardio',
+    lado: 'inteiro',
+    exercicios: [
+      { id: 'esteira', nome: 'Esteira', ...faixaCardio, intensidadeNome: 'Velocidade', unidade: 'km/h', passoIntensidade: 0.5 },
+      { id: 'bicicleta', nome: 'Bicicleta ergométrica', ...faixaCardio },
+      { id: 'eliptico', nome: 'Elíptico (transport)', ...faixaCardio },
+      { id: 'escada', nome: 'Escada', ...faixaCardio, tempoMin: 10, tempoMax: 20 },
+      { id: 'remo', nome: 'Remo ergômetro', ...faixaCardio, tempoMin: 10, tempoMax: 20 },
     ],
   },
   {

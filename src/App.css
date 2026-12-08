@@ -797,3 +797,43 @@ button.serie {
   border-right: none;
   border-bottom: none;
 }
+
+/* ---------- Cardio ---------- */
+.cardio-pulso {
+  fill: none;
+  stroke: var(--fundo);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cronometro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--fundo);
+}
+
+.cronometro-tempo {
+  font-size: 3.6rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.cronometro-meta .cronometro-tempo {
+  color: var(--destaque);
+}
+
+.cronometro-aviso {
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+.cronometro .folha-botoes {
+  width: 100%;
+}

@@ -3,12 +3,15 @@ import Contador from '../componentes/Contador'
 import Descanso from '../componentes/Descanso'
 import Corpo from '../componentes/Corpo'
 import EditarSerie from '../componentes/EditarSerie'
+import EditarCardio from '../componentes/EditarCardio'
+import FormularioCardio from '../componentes/FormularioCardio'
+import IconeCardio from '../componentes/IconeCardio'
 import { grupos } from '../dados/exercicios'
 import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
 import { recalcularExercicio } from '../logica/progressao'
 import { prepararAudio } from '../alarme'
-import { formatarData, formatarTempo, kg, resumirSeries } from '../formatar'
+import { formatarData, formatarTempo, kg, resumirCardio, resumirSeries } from '../formatar'
 
 export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const descanso = useDescanso()
@@ -19,6 +22,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const ex = treino.exercicios[indice]
   const ehUltimoExercicio = indice === treino.exercicios.length - 1
   const concluido = ex.feitas.length >= ex.series
+  const ehCardio = ex.tipo === 'tempo'
 
   function irPara(novoIndice) {
     setEditando(null)
@@ -33,19 +37,20 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
     }))
   }
 
-  function registrar(peso, reps) {
+  // serie = { peso, reps } na musculação ou { tempo, intensidade, ... } no cardio
+  function registrar(serie) {
     prepararAudio() // libera o som do alarme (exigência do iPhone)
 
-    const series = [...ex.feitas, { peso, reps }]
+    const series = [...ex.feitas, serie]
     atualizarSeries(series)
 
-    // Descansa depois da série (menos depois da última série do último exercício)
+    // Descansa depois da série (menos depois da última série do último exercício e no cardio)
     const terminou = series.length >= ex.series
-    if (!(terminou && ehUltimoExercicio)) descanso.iniciar(ex.descanso)
+    if (ex.descanso > 0 && !(terminou && ehUltimoExercicio)) descanso.iniciar(ex.descanso)
   }
 
-  function corrigirSerie(peso, reps) {
-    atualizarSeries(ex.feitas.map((s, i) => (i === editando ? { peso, reps } : s)))
+  function corrigirSerie(serie) {
+    atualizarSeries(ex.feitas.map((s, i) => (i === editando ? serie : s)))
     setEditando(null)
   }
 
@@ -78,7 +83,8 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       </header>
 
       <section className="exercicio-cabecalho">
-        {ex.grupo && (
+        {ex.grupo === 'cardio' && <IconeCardio className="exercicio-corpo" />}
+        {ex.grupo && ex.grupo !== 'cardio' && (
           <Corpo
             destaque={[ex.grupo]}
             lado={grupos.find((g) => g.id === ex.grupo)?.lado}
@@ -87,7 +93,9 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
         )}
         <h1>{ex.nome}</h1>
         <p className="exercicio-faixa">
-          {ex.series} séries · {ex.repMin}–{ex.repMax} reps · descanso {formatarTempo(ex.descanso)}
+          {ehCardio
+            ? `${ex.tempoMin}–${ex.tempoMax} min · depois sobe ${ex.intensidadeNome.toLowerCase()}`
+            : `${ex.series} séries · ${ex.repMin}–${ex.repMax} reps · descanso ${formatarTempo(ex.descanso)}`}
         </p>
         {ex.ultima && (
           <p className="exercicio-ultima">
@@ -107,9 +115,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
               <li key={i}>
                 <button className={`serie serie-${s.tipo}`} onClick={() => setEditando(i)}>
                   <span className="serie-numero">{i + 1}</span>
-                  <span>
-                    {kg(s.peso)} × {s.reps}
-                  </span>
+                  <span>{ehCardio ? resumirCardio(s) : `${kg(s.peso)} × ${s.reps}`}</span>
                   <span className="serie-editar" aria-hidden="true">
                     ✎
                   </span>
@@ -117,7 +123,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
               </li>
             ))}
           </ol>
-          <p className="dica dica-series">Errou? Toque numa série para corrigir.</p>
+          <p className="dica dica-series">Errou? Toque {ehCardio ? 'no registro' : 'numa série'} para corrigir.</p>
         </div>
       )}
 
@@ -139,11 +145,15 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
                 Próximo exercício →
               </button>
             )}
-            <button className="botao" onClick={serieExtra}>
-              + Série extra
-            </button>
+            {!ehCardio && (
+              <button className="botao" onClick={serieExtra}>
+                + Série extra
+              </button>
+            )}
           </div>
         </section>
+      ) : ehCardio ? (
+        <FormularioCardio key={`${indice}-${ex.feitas.length}`} ex={ex} onRegistrar={registrar} />
       ) : (
         // A key faz o formulário "renascer" com a nova meta a cada série
         <FormularioSerie
@@ -164,11 +174,21 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
 
       <Descanso descanso={descanso} />
 
-      {editando !== null && ex.feitas[editando] && (
+      {editando !== null && ex.feitas[editando] && ehCardio && (
+        <EditarCardio
+          ex={ex}
+          serie={ex.feitas[editando]}
+          onSalvar={corrigirSerie}
+          onApagar={apagarSerie}
+          onFechar={() => setEditando(null)}
+        />
+      )}
+
+      {editando !== null && ex.feitas[editando] && !ehCardio && (
         <EditarSerie
           numero={editando + 1}
           serie={ex.feitas[editando]}
-          onSalvar={corrigirSerie}
+          onSalvar={(peso, reps) => corrigirSerie({ peso, reps })}
           onApagar={apagarSerie}
           onFechar={() => setEditando(null)}
         />
@@ -185,7 +205,7 @@ function FormularioSerie({ ex, onRegistrar }) {
 
   function enviar(e) {
     e.preventDefault()
-    if (podeRegistrar) onRegistrar(Number(peso), Number(reps))
+    if (podeRegistrar) onRegistrar({ peso: Number(peso), reps: Number(reps) })
   }
 
   return (
