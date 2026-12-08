@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Contador from '../componentes/Contador'
 import Descanso from '../componentes/Descanso'
+import Corpo from '../componentes/Corpo'
+import { grupos } from '../dados/exercicios'
 import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
 import { avaliarSerie, proximoTreino } from '../logica/progressao'
@@ -65,6 +67,13 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       </header>
 
       <section className="exercicio-cabecalho">
+        {ex.grupo && (
+          <Corpo
+            destaque={[ex.grupo]}
+            lado={grupos.find((g) => g.id === ex.grupo)?.lado}
+            className="exercicio-corpo"
+          />
+        )}
         <h1>{ex.nome}</h1>
         <p className="exercicio-faixa">
           {ex.series} séries · {ex.repMin}–{ex.repMax} reps · descanso {formatarTempo(ex.descanso)}

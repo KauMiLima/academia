@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { grupos, faixaPadrao } from '../dados/exercicios'
 import { lerMeusExercicios, salvarMeuExercicio, removerMeuExercicio, ultimaVez } from '../armazenamento'
 import { formatarData, resumirSeries } from '../formatar'
+import Corpo from '../componentes/Corpo'
 
 export default function Inicio({ onComecar, onHistorico }) {
   const [gruposEscolhidos, setGruposEscolhidos] = useState([])
@@ -11,7 +12,7 @@ export default function Inicio({ onComecar, onHistorico }) {
 
   // Exercícios de um grupo = os da lista + os que você digitou
   const exerciciosDoGrupo = (grupoId) => [
-    ...grupos.find((g) => g.id === grupoId).exercicios,
+    ...grupos.find((g) => g.id === grupoId).exercicios.map((e) => ({ ...e, grupo: grupoId })),
     ...meusExercicios.filter((e) => e.grupo === grupoId),
   ]
 
@@ -45,7 +46,7 @@ export default function Inicio({ onComecar, onHistorico }) {
   }
 
   function comecar() {
-    const todos = [...grupos.flatMap((g) => g.exercicios), ...meusExercicios]
+    const todos = grupos.flatMap((g) => exerciciosDoGrupo(g.id))
     onComecar(escolhidos.map((id) => todos.find((e) => e.id === id)))
   }
 
@@ -62,16 +63,22 @@ export default function Inicio({ onComecar, onHistorico }) {
 
       <section>
         <h2 className="secao-titulo">1. O que vai treinar?</h2>
-        <div className="chips">
-          {grupos.map((g) => (
-            <button
-              key={g.id}
-              className={`chip ${gruposEscolhidos.includes(g.id) ? 'chip-ativo' : ''}`}
-              onClick={() => alternarGrupo(g.id)}
-            >
-              {g.nome}
-            </button>
-          ))}
+        <div className="grupos-grade">
+          {grupos.map((g) => {
+            const ativo = gruposEscolhidos.includes(g.id)
+            return (
+              <button
+                key={g.id}
+                className={`grupo-cartao ${ativo ? 'grupo-cartao-ativo' : ''}`}
+                onClick={() => alternarGrupo(g.id)}
+                aria-pressed={ativo}
+              >
+                <Corpo destaque={[g.id]} lado={g.lado} titulo={g.nome} />
+                <span className="grupo-cartao-nome">{g.nome}</span>
+                {ativo && <span className="grupo-cartao-check">✓</span>}
+              </button>
+            )
+          })}
         </div>
       </section>
 

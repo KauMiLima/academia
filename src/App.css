@@ -545,3 +545,103 @@
   width: auto;
   padding: 0 16px;
 }
+
+/* ---------- Bonequinho dos músculos ---------- */
+.corpo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.corpo-neutro {
+  fill: #25282d;
+}
+
+.corpo-musculo {
+  fill: #3a3f46;
+  transition: fill 0.2s;
+}
+
+.corpo-ativo {
+  fill: var(--destaque);
+  transition: fill 0.2s;
+}
+
+/* Cartões dos grupos musculares */
+.grupos-grade {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.grupo-cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--borda);
+  background: var(--superficie);
+  transition:
+    border-color 0.2s,
+    transform 0.1s;
+}
+
+.grupo-cartao:active {
+  transform: scale(0.97);
+}
+
+.grupo-cartao .corpo {
+  width: auto;
+  max-width: 100%;
+  height: 120px;
+}
+
+/* sem seleção, o músculo do cartão fica num verde apagado */
+.grupo-cartao .corpo-ativo {
+  fill: color-mix(in srgb, var(--destaque) 45%, #3a3f46);
+}
+
+.grupo-cartao-ativo {
+  border-color: var(--destaque);
+  background: color-mix(in srgb, var(--destaque) 8%, var(--superficie));
+}
+
+.grupo-cartao-ativo .corpo-ativo {
+  fill: var(--destaque);
+}
+
+.grupo-cartao-nome {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.grupo-cartao-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+@media (min-width: 480px) {
+  .grupos-grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Bonequinho no topo do exercício */
+.exercicio-corpo {
+  width: auto !important;
+  height: 90px;
+  margin-bottom: 12px;
+}

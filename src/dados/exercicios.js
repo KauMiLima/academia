@@ -11,6 +11,7 @@ export const grupos = [
   {
     id: 'peito',
     nome: 'Peito',
+    lado: 'frente', // lado do bonequinho que aparece no cartão
     exercicios: [
       { id: 'supino-reto', nome: 'Supino reto (barra)', ...composto },
       { id: 'supino-inclinado', nome: 'Supino inclinado (halteres)', ...composto, incremento: 2 },
@@ -21,6 +22,7 @@ export const grupos = [
   {
     id: 'costas',
     nome: 'Costas',
+    lado: 'costas',
     exercicios: [
       { id: 'puxada-frontal', nome: 'Puxada frontal', ...composto, incremento: 5 },
       { id: 'remada-curvada', nome: 'Remada curvada (barra)', ...composto },
@@ -31,6 +33,7 @@ export const grupos = [
   {
     id: 'ombros',
     nome: 'Ombros',
+    lado: 'tronco',
     exercicios: [
       { id: 'desenvolvimento', nome: 'Desenvolvimento (halteres)', ...composto, incremento: 2 },
       { id: 'elevacao-lateral', nome: 'Elevação lateral', ...isolado, repMin: 12, repMax: 20, incremento: 1 },
@@ -40,6 +43,7 @@ export const grupos = [
   {
     id: 'biceps',
     nome: 'Bíceps',
+    lado: 'frente',
     exercicios: [
       { id: 'rosca-direta', nome: 'Rosca direta (barra)', ...isolado, repMin: 8, repMax: 12 },
       { id: 'rosca-alternada', nome: 'Rosca alternada', ...isolado, repMin: 8, repMax: 12 },
@@ -49,6 +53,7 @@ export const grupos = [
   {
     id: 'triceps',
     nome: 'Tríceps',
+    lado: 'costas',
     exercicios: [
       { id: 'triceps-corda', nome: 'Tríceps corda (polia)', ...isolado, incremento: 2.5 },
       { id: 'triceps-testa', nome: 'Tríceps testa', ...isolado, repMin: 8, repMax: 12 },
@@ -58,6 +63,7 @@ export const grupos = [
   {
     id: 'pernas',
     nome: 'Pernas',
+    lado: 'pernas',
     exercicios: [
       { id: 'agachamento', nome: 'Agachamento livre', ...composto, descanso: 150 },
       { id: 'leg-press', nome: 'Leg press', ...composto, repMin: 8, repMax: 12, incremento: 10 },
@@ -71,6 +77,7 @@ export const grupos = [
   {
     id: 'abdomen',
     nome: 'Abdômen',
+    lado: 'frente',
     exercicios: [
       { id: 'abdominal-polia', nome: 'Abdominal na polia', ...isolado, incremento: 2.5, descanso: 60 },
       { id: 'abdominal-infra', nome: 'Elevação de pernas', ...isolado, repMin: 10, repMax: 20, incremento: 1, descanso: 60 },
