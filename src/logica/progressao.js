@@ -4,6 +4,9 @@ import { kg } from '../formatar'
 // 1) Fica no mesmo peso e vai subindo as repetições até o topo da faixa (repMax).
 // 2) Quando bate o topo em todas as séries, sobe o peso e volta para repMin.
 
+// "Faltou 1 rep." / "Faltaram 3 reps."
+const faltaram = (n) => (n === 1 ? 'Faltou 1 rep.' : `Faltaram ${n} reps.`)
+
 // Evita números como 42.50000001
 const arredondar = (n) => Math.round(n * 10) / 10
 
@@ -44,7 +47,7 @@ export function avaliarSerie(ex, meta, feito) {
 
   return {
     tipo: 'manter',
-    texto: `Faltaram ${meta.reps - reps} reps. Mantém ${kg(peso)} e tenta ${meta.reps} de novo.`,
+    texto: `${faltaram(meta.reps - reps)} Mantém ${kg(peso)} e tenta ${meta.reps} de novo.`,
     proxima: { peso, reps: meta.reps },
   }
 }
@@ -81,5 +84,23 @@ export function proximoTreino(ex, series) {
     reps,
     tipo: 'reps',
     texto: `Mantém ${kg(pesoTopo)} e tenta ${reps} reps em todas as séries.`,
+  }
+}
+
+// Refaz as contas do exercício a partir das séries feitas.
+// Usado ao registrar, corrigir ou apagar uma série: cada série é reavaliada
+// em ordem, então a meta da próxima série e a do próximo treino ficam certas.
+export function recalcularExercicio(ex, series) {
+  let meta = ex.metaInicial
+  const feitas = series.map(({ peso, reps }) => {
+    const avaliacao = avaliarSerie(ex, meta, { peso, reps })
+    meta = avaliacao.proxima
+    return { peso, reps, tipo: avaliacao.tipo, texto: avaliacao.texto }
+  })
+
+  return {
+    feitas,
+    meta: feitas.length > 0 ? meta : ex.metaInicial,
+    proximo: feitas.length >= ex.series ? proximoTreino(ex, feitas) : null,
   }
 }

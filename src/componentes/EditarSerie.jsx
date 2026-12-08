@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import Contador from './Contador'
+
+// Painel que sobe de baixo para corrigir ou apagar uma série
+export default function EditarSerie({ numero, serie, onSalvar, onApagar, onFechar }) {
+  const [peso, setPeso] = useState(serie.peso)
+  const [reps, setReps] = useState(serie.reps)
+  const podeSalvar = peso !== '' && reps !== '' && Number(reps) > 0
+
+  function salvar(e) {
+    e.preventDefault()
+    if (podeSalvar) onSalvar(Number(peso), Number(reps))
+  }
+
+  function apagar() {
+    if (confirm(`Apagar a série ${numero}?`)) onApagar()
+  }
+
+  return (
+    <div className="folha-fundo" onClick={onFechar}>
+      {/* stopPropagation: tocar dentro do painel não fecha ele */}
+      <form className="folha" onClick={(e) => e.stopPropagation()} onSubmit={salvar} noValidate>
+        <p className="cartao-titulo">Corrigir série {numero}</p>
+
+        <div className="contadores">
+          <Contador rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
+          <Contador rotulo="Reps feitas" valor={reps} passo={1} onChange={setReps} />
+        </div>
+
+        <button className="botao botao-principal" type="submit" disabled={!podeSalvar}>
+          Salvar correção
+        </button>
+        <div className="folha-botoes">
+          <button className="botao botao-perigo" type="button" onClick={apagar}>
+            Apagar série
+          </button>
+          <button className="botao" type="button" onClick={onFechar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

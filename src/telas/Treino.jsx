@@ -2,15 +2,17 @@ import { useState } from 'react'
 import Contador from '../componentes/Contador'
 import Descanso from '../componentes/Descanso'
 import Corpo from '../componentes/Corpo'
+import EditarSerie from '../componentes/EditarSerie'
 import { grupos } from '../dados/exercicios'
 import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
-import { avaliarSerie, proximoTreino } from '../logica/progressao'
+import { recalcularExercicio } from '../logica/progressao'
 import { prepararAudio } from '../alarme'
 import { formatarData, formatarTempo, kg, resumirSeries } from '../formatar'
 
 export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const descanso = useDescanso()
+  const [editando, setEditando] = useState(null) // número (índice) da série sendo corrigida
   useTelaLigada(true)
 
   const indice = treino.atual
@@ -19,28 +21,37 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const concluido = ex.feitas.length >= ex.series
 
   function irPara(novoIndice) {
+    setEditando(null)
     setTreino((t) => ({ ...t, atual: novoIndice }))
+  }
+
+  // Troca as séries do exercício atual e refaz as metas
+  function atualizarSeries(series) {
+    setTreino((t) => ({
+      ...t,
+      exercicios: t.exercicios.map((e, i) => (i === indice ? { ...e, ...recalcularExercicio(e, series) } : e)),
+    }))
   }
 
   function registrar(peso, reps) {
     prepararAudio() // libera o som do alarme (exigência do iPhone)
 
-    const avaliacao = avaliarSerie(ex, ex.meta, { peso, reps })
-    const serie = { peso, reps, tipo: avaliacao.tipo, texto: avaliacao.texto }
-    const feitas = [...ex.feitas, serie]
-    const terminou = feitas.length >= ex.series
-
-    setTreino((t) => ({
-      ...t,
-      exercicios: t.exercicios.map((e, i) =>
-        i === indice
-          ? { ...e, feitas, meta: avaliacao.proxima, proximo: terminou ? proximoTreino(ex, feitas) : null }
-          : e,
-      ),
-    }))
+    const series = [...ex.feitas, { peso, reps }]
+    atualizarSeries(series)
 
     // Descansa depois da série (menos depois da última série do último exercício)
+    const terminou = series.length >= ex.series
     if (!(terminou && ehUltimoExercicio)) descanso.iniciar(ex.descanso)
+  }
+
+  function corrigirSerie(peso, reps) {
+    atualizarSeries(ex.feitas.map((s, i) => (i === editando ? { peso, reps } : s)))
+    setEditando(null)
+  }
+
+  function apagarSerie() {
+    atualizarSeries(ex.feitas.filter((_, i) => i !== editando))
+    setEditando(null)
   }
 
   function serieExtra() {
@@ -90,16 +101,24 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
 
       {/* Séries já feitas */}
       {ex.feitas.length > 0 && (
-        <ol className="series-feitas">
-          {ex.feitas.map((s, i) => (
-            <li key={i} className={`serie serie-${s.tipo}`}>
-              <span className="serie-numero">{i + 1}</span>
-              <span>
-                {kg(s.peso)} × {s.reps}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div>
+          <ol className="series-feitas">
+            {ex.feitas.map((s, i) => (
+              <li key={i}>
+                <button className={`serie serie-${s.tipo}`} onClick={() => setEditando(i)}>
+                  <span className="serie-numero">{i + 1}</span>
+                  <span>
+                    {kg(s.peso)} × {s.reps}
+                  </span>
+                  <span className="serie-editar" aria-hidden="true">
+                    ✎
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="dica dica-series">Errou? Toque numa série para corrigir.</p>
+        </div>
       )}
 
       {ultimaSerie && !concluido && <p className={`aviso aviso-${ultimaSerie.tipo}`}>{ultimaSerie.texto}</p>}
@@ -127,7 +146,11 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
         </section>
       ) : (
         // A key faz o formulário "renascer" com a nova meta a cada série
-        <FormularioSerie key={`${indice}-${ex.feitas.length}`} ex={ex} onRegistrar={registrar} />
+        <FormularioSerie
+          key={`${indice}-${ex.feitas.length}-${ex.meta.peso}-${ex.meta.reps}`}
+          ex={ex}
+          onRegistrar={registrar}
+        />
       )}
 
       <nav className="navegacao">
@@ -140,6 +163,16 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       </nav>
 
       <Descanso descanso={descanso} />
+
+      {editando !== null && ex.feitas[editando] && (
+        <EditarSerie
+          numero={editando + 1}
+          serie={ex.feitas[editando]}
+          onSalvar={corrigirSerie}
+          onApagar={apagarSerie}
+          onFechar={() => setEditando(null)}
+        />
+      )}
     </div>
   )
 }
