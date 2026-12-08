@@ -788,3 +788,12 @@ button.serie {
   outline: 2px solid var(--destaque);
   outline-offset: -1px;
 }
+
+/* ---------- Backup ---------- */
+.lembrete {
+  width: 100%;
+  text-align: left;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+}

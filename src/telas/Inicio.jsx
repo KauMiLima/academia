@@ -7,9 +7,11 @@ import {
   removerMeuExercicio,
   salvarMeuExercicio,
   salvarTreinoSalvo,
+  lerHistorico,
   ultimaVez,
 } from '../armazenamento'
 import { formatarData, resumirSeries } from '../formatar'
+import { ultimoBackup } from '../backup'
 import Corpo from '../componentes/Corpo'
 import NomeTreino from '../componentes/NomeTreino'
 
@@ -111,6 +113,11 @@ export default function Inicio({ onComecar, onHistorico }) {
       .map((g) => g.nome)
       .join(' + ')
 
+  // Lembrete de backup: tem treino no histórico e faz mais de 7 dias sem backup
+  const SETE_DIAS = 7 * 24 * 60 * 60 * 1000
+  const ultimo = ultimoBackup()
+  const lembrarBackup = lerHistorico().length > 0 && (!ultimo || Date.now() - ultimo > SETE_DIAS)
+
   const gruposVisiveis = grupos.filter((g) => gruposEscolhidos.includes(g.id))
 
   return (
@@ -121,6 +128,13 @@ export default function Inicio({ onComecar, onHistorico }) {
           Histórico
         </button>
       </header>
+
+      {lembrarBackup && !editandoTreino && (
+        <button className="aviso aviso-manter lembrete" onClick={onHistorico}>
+          {ultimo ? 'Faz mais de uma semana sem backup.' : 'Você ainda não fez backup dos seus treinos.'}{' '}
+          <strong>Fazer agora →</strong>
+        </button>
+      )}
 
       {/* Treinos salvos: começa com um toque */}
       {!editandoTreino && treinosSalvos.length > 0 && (

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { lerHistorico } from '../armazenamento'
 import { formatarDataLonga, resumirSeries } from '../formatar'
+import Backup from '../componentes/Backup'
 
 export default function Historico({ onVoltar }) {
-  const sessoes = lerHistorico()
+  const [sessoes, setSessoes] = useState(lerHistorico)
 
   return (
     <div className="tela">
@@ -13,6 +15,8 @@ export default function Historico({ onVoltar }) {
         <h1 className="topo-titulo">Histórico</h1>
         <span />
       </header>
+
+      <Backup onRestaurado={() => setSessoes(lerHistorico())} />
 
       {sessoes.length === 0 && <p className="dica">Nenhum treino salvo ainda.</p>}
 
