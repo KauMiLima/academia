@@ -694,3 +694,97 @@ button.serie {
   color: #ff6b6b;
   border-color: color-mix(in srgb, #ff6b6b 40%, var(--borda));
 }
+
+/* ---------- Treinos salvos ---------- */
+.treinos-salvos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.treino-salvo {
+  border-radius: 18px;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  overflow: hidden;
+}
+
+.treino-salvo-principal {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.treino-salvo-principal:active {
+  background: var(--superficie-2);
+}
+
+.treino-salvo-corpo {
+  width: 64px !important;
+  flex: none;
+}
+
+.treino-salvo-principal .exercicio-info {
+  flex: 1;
+}
+
+.treino-salvo-principal .exercicio-nome {
+  font-size: 1.05rem;
+}
+
+.treino-salvo-play {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-size: 0.9rem;
+  padding-left: 2px;
+}
+
+.treino-salvo-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 0 14px 4px;
+  border-top: 1px solid var(--borda);
+}
+
+.link-perigo {
+  color: #ff6b6b;
+}
+
+.rodape-botoes {
+  max-width: 528px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+.rodape-botoes .botao {
+  display: block;
+}
+
+.campo-texto {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  font-size: 1rem;
+}
+
+.campo-texto:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: -1px;
+}

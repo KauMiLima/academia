@@ -1,14 +1,26 @@
 import { useState } from 'react'
 import { grupos, faixaPadrao } from '../dados/exercicios'
-import { lerMeusExercicios, salvarMeuExercicio, removerMeuExercicio, ultimaVez } from '../armazenamento'
+import {
+  apagarTreinoSalvo,
+  lerMeusExercicios,
+  lerTreinosSalvos,
+  removerMeuExercicio,
+  salvarMeuExercicio,
+  salvarTreinoSalvo,
+  ultimaVez,
+} from '../armazenamento'
 import { formatarData, resumirSeries } from '../formatar'
 import Corpo from '../componentes/Corpo'
+import NomeTreino from '../componentes/NomeTreino'
 
 export default function Inicio({ onComecar, onHistorico }) {
   const [gruposEscolhidos, setGruposEscolhidos] = useState([])
   // Guardamos os ids na ordem em que você tocou: essa vira a ordem do treino
   const [escolhidos, setEscolhidos] = useState([])
   const [meusExercicios, setMeusExercicios] = useState(lerMeusExercicios)
+  const [treinosSalvos, setTreinosSalvos] = useState(lerTreinosSalvos)
+  const [editandoTreino, setEditandoTreino] = useState(null) // treino salvo sendo editado
+  const [pedindoNome, setPedindoNome] = useState(false)
 
   // Exercícios de um grupo = os da lista + os que você digitou
   const exerciciosDoGrupo = (grupoId) => [
@@ -45,10 +57,59 @@ export default function Inicio({ onComecar, onHistorico }) {
     setEscolhidos((atual) => atual.filter((e) => e !== id))
   }
 
-  function comecar() {
-    const todos = grupos.flatMap((g) => exerciciosDoGrupo(g.id))
-    onComecar(escolhidos.map((id) => todos.find((e) => e.id === id)))
+  // Acha um exercício pelo id (da lista ou digitado por você)
+  function acharExercicio(id) {
+    return grupos.flatMap((g) => exerciciosDoGrupo(g.id)).find((e) => e.id === id)
   }
+
+  function comecar() {
+    onComecar(escolhidos.map(acharExercicio).filter(Boolean))
+  }
+
+  // ---------- Treinos salvos ----------
+
+  function comecarTreinoSalvo(treino) {
+    const exercicios = treino.exercicios.map(acharExercicio).filter(Boolean)
+    if (exercicios.length === 0) return alert('Esse treino não tem mais exercícios.')
+    onComecar(exercicios)
+  }
+
+  // Carrega o treino salvo na seleção para você mudar
+  function editarTreinoSalvo(treino) {
+    const exercicios = treino.exercicios.map(acharExercicio).filter(Boolean)
+    setGruposEscolhidos([...new Set(exercicios.map((e) => e.grupo))])
+    setEscolhidos(exercicios.map((e) => e.id))
+    setEditandoTreino(treino)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function cancelarEdicao() {
+    setEditandoTreino(null)
+    setGruposEscolhidos([])
+    setEscolhidos([])
+  }
+
+  function apagar(treino) {
+    if (!confirm(`Apagar o treino "${treino.nome}"?`)) return
+    apagarTreinoSalvo(treino.id)
+    setTreinosSalvos(lerTreinosSalvos())
+  }
+
+  function salvarComNome(nome) {
+    const treino = { id: editandoTreino?.id ?? `treino-${Date.now()}`, nome, exercicios: escolhidos }
+    salvarTreinoSalvo(treino)
+    setTreinosSalvos(lerTreinosSalvos())
+    setPedindoNome(false)
+    cancelarEdicao()
+  }
+
+  // Sugestão de nome: "Peito + Tríceps"
+  const nomeSugerido =
+    editandoTreino?.nome ??
+    grupos
+      .filter((g) => escolhidos.some((id) => acharExercicio(id)?.grupo === g.id))
+      .map((g) => g.nome)
+      .join(' + ')
 
   const gruposVisiveis = grupos.filter((g) => gruposEscolhidos.includes(g.id))
 
@@ -61,8 +122,51 @@ export default function Inicio({ onComecar, onHistorico }) {
         </button>
       </header>
 
+      {/* Treinos salvos: começa com um toque */}
+      {!editandoTreino && treinosSalvos.length > 0 && (
+        <section>
+          <h2 className="secao-titulo">Meus treinos</h2>
+          <div className="treinos-salvos">
+            {treinosSalvos.map((t) => {
+              const exercicios = t.exercicios.map(acharExercicio).filter(Boolean)
+              const gruposDoTreino = [...new Set(exercicios.map((e) => e.grupo))]
+              return (
+                <div key={t.id} className="treino-salvo">
+                  <button className="treino-salvo-principal" onClick={() => comecarTreinoSalvo(t)}>
+                    <Corpo destaque={gruposDoTreino} className="treino-salvo-corpo" />
+                    <span className="exercicio-info">
+                      <span className="exercicio-nome">{t.nome}</span>
+                      <span className="exercicio-detalhe">
+                        {exercicios.length} {exercicios.length === 1 ? 'exercício' : 'exercícios'}
+                      </span>
+                    </span>
+                    <span className="treino-salvo-play" aria-hidden="true">
+                      ▶
+                    </span>
+                  </button>
+                  <div className="treino-salvo-acoes">
+                    <button className="link" onClick={() => editarTreinoSalvo(t)}>
+                      Editar
+                    </button>
+                    <button className="link link-perigo" onClick={() => apagar(t)}>
+                      Apagar
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {editandoTreino && (
+        <p className="aviso aviso-reps">
+          Editando <strong>{editandoTreino.nome}</strong>. Mude os exercícios e toque em "Salvar alterações".
+        </p>
+      )}
+
       <section>
-        <h2 className="secao-titulo">1. O que vai treinar?</h2>
+        <h2 className="secao-titulo">{treinosSalvos.length > 0 && !editandoTreino ? 'Ou monte um treino' : '1. O que vai treinar?'}</h2>
         <div className="grupos-grade">
           {grupos.map((g) => {
             const ativo = gruposEscolhidos.includes(g.id)
@@ -122,12 +226,39 @@ export default function Inicio({ onComecar, onHistorico }) {
         </section>
       )}
 
-      {escolhidos.length > 0 && (
+      {editandoTreino ? (
         <div className="rodape">
-          <button className="botao botao-principal" onClick={comecar}>
-            Começar treino ({escolhidos.length})
-          </button>
+          <div className="rodape-botoes">
+            <button className="botao" onClick={cancelarEdicao}>
+              Cancelar
+            </button>
+            <button className="botao botao-principal" disabled={escolhidos.length === 0} onClick={() => setPedindoNome(true)}>
+              Salvar alterações
+            </button>
+          </div>
         </div>
+      ) : (
+        escolhidos.length > 0 && (
+          <div className="rodape">
+            <div className="rodape-botoes">
+              <button className="botao" onClick={() => setPedindoNome(true)}>
+                Salvar treino
+              </button>
+              <button className="botao botao-principal" onClick={comecar}>
+                Começar ({escolhidos.length})
+              </button>
+            </div>
+          </div>
+        )
+      )}
+
+      {pedindoNome && (
+        <NomeTreino
+          inicial={nomeSugerido}
+          titulo={editandoTreino ? 'Nome do treino' : 'Salvar como treino'}
+          onSalvar={salvarComNome}
+          onFechar={() => setPedindoNome(false)}
+        />
       )}
     </div>
   )

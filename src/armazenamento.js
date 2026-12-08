@@ -54,3 +54,22 @@ export function removerMeuExercicio(id) {
     lerMeusExercicios().filter((e) => e.id !== id),
   )
 }
+
+// Treinos salvos (ex.: "Treino A"): nome + lista de ids dos exercícios, na ordem
+const CHAVE_TREINOS_SALVOS = 'academia:treinos-salvos'
+
+export const lerTreinosSalvos = () => ler(CHAVE_TREINOS_SALVOS, [])
+
+// Cria um novo ou substitui o que tiver o mesmo id
+export function salvarTreinoSalvo(treino) {
+  const lista = lerTreinosSalvos()
+  const existe = lista.some((t) => t.id === treino.id)
+  gravar(CHAVE_TREINOS_SALVOS, existe ? lista.map((t) => (t.id === treino.id ? treino : t)) : [...lista, treino])
+}
+
+export function apagarTreinoSalvo(id) {
+  gravar(
+    CHAVE_TREINOS_SALVOS,
+    lerTreinosSalvos().filter((t) => t.id !== id),
+  )
+}
