@@ -4,6 +4,7 @@ import Inicio from './telas/Inicio'
 import Treino from './telas/Treino'
 import Resumo from './telas/Resumo'
 import Historico from './telas/Historico'
+import Evolucao from './telas/Evolucao'
 import { gravarTreinoAtual, lerTreinoAtual, salvarSessao, ultimaVez } from './armazenamento'
 import { metaInicial, proximoTreino } from './logica/progressao'
 
@@ -64,8 +65,11 @@ export default function App() {
   if (tela === 'resumo' && sessaoFinalizada) {
     return <Resumo sessao={sessaoFinalizada} onVoltar={() => setTela('inicio')} />
   }
+  if (tela === 'evolucao') {
+    return <Evolucao onVoltar={() => setTela('inicio')} />
+  }
   if (tela === 'historico') {
     return <Historico onVoltar={() => setTela('inicio')} />
   }
-  return <Inicio onComecar={comecar} onHistorico={() => setTela('historico')} />
+  return <Inicio onComecar={comecar} onHistorico={() => setTela('historico')} onEvolucao={() => setTela('evolucao')} />
 }

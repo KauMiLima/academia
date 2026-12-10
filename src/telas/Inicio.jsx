@@ -16,7 +16,7 @@ import Corpo from '../componentes/Corpo'
 import IconeCardio from '../componentes/IconeCardio'
 import NomeTreino from '../componentes/NomeTreino'
 
-export default function Inicio({ onComecar, onHistorico }) {
+export default function Inicio({ onComecar, onHistorico, onEvolucao }) {
   const [gruposEscolhidos, setGruposEscolhidos] = useState([])
   // Guardamos os ids na ordem em que você tocou: essa vira a ordem do treino
   const [escolhidos, setEscolhidos] = useState([])
@@ -126,9 +126,14 @@ export default function Inicio({ onComecar, onHistorico }) {
     <div className="tela">
       <header className="topo">
         <h1>Treino de hoje</h1>
-        <button className="link" onClick={onHistorico}>
-          Histórico
-        </button>
+        <div className="topo-links">
+          <button className="link" onClick={onEvolucao}>
+            Evolução
+          </button>
+          <button className="link" onClick={onHistorico}>
+            Histórico
+          </button>
+        </div>
       </header>
 
       {lembrarBackup && !editandoTreino && (

@@ -68,7 +68,9 @@ const recortes = {
   inteiro: '0 0 200 196',
 }
 
-export default function Corpo({ destaque = [], lado = 'inteiro', className = '', titulo }) {
+// niveis (opcional): { peito: 0.8, costas: 0.3, ... } de 0 a 1.
+// Quanto maior, mais forte o verde (vira um "mapa de calor" dos músculos).
+export default function Corpo({ destaque = [], niveis, lado = 'inteiro', className = '', titulo }) {
   const id = 'corpo' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [x, y, largura, altura] = recortes[lado].split(' ')
 
@@ -87,7 +89,12 @@ export default function Corpo({ destaque = [], lado = 'inteiro', className = '',
         {formas.map(([grupo, Tipo, atributos], i) => {
           let classe = 'corpo-neutro'
           if (grupo) classe = destaque.includes(grupo) ? 'corpo-ativo' : 'corpo-musculo'
-          return <Tipo key={i} {...atributos} className={classe} />
+          const nivel = niveis?.[grupo] ?? 0
+          const estilo =
+            grupo && nivel > 0
+              ? { fill: `color-mix(in srgb, var(--destaque) ${Math.round(25 + 75 * nivel)}%, #3a3f46)` }
+              : undefined
+          return <Tipo key={i} {...atributos} className={classe} style={estilo} />
         })}
       </g>
     </svg>
