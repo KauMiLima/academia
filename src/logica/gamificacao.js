@@ -2,7 +2,7 @@
 // Tudo é CALCULADO a partir do histórico. Não existe "XP salvo":
 // por isso funciona com treinos antigos e com o backup sem fazer nada a mais.
 import { grupos } from '../dados/exercicios'
-import { grupoDoExercicio, inicioDaSemana, volume } from './estatisticas'
+import { grupoDoExercicio, inicioDaSemana } from './estatisticas'
 
 // ---------- Quanto vale cada coisa ----------
 export const XP = {
@@ -128,8 +128,7 @@ export function conquistas(historico, meusExercicios = [], agora = Date.now()) {
   const series = sessoes.reduce((s, x) => s + x.series, 0)
   const recordes = sessoes.reduce((s, x) => s + x.recordes, 0)
   const minutosCardio = sessoes.reduce((s, x) => s + x.minutosCardio, 0)
-  const toneladas = historico.reduce((t, s) => t + s.exercicios.reduce((v, e) => v + volume(e.series), 0), 0) / 1000
-  const maiorTreino = Math.max(0, ...historico.map((s) => s.exercicios.reduce((v, e) => v + volume(e.series), 0))) / 1000
+  const maisSeriesNumTreino = Math.max(0, ...sessoes.map((s) => s.series))
   const semanasSeguidas = sequenciaDeSemanas(historico, agora)
 
   const gruposRecentes = new Set()
@@ -150,8 +149,8 @@ export function conquistas(historico, meusExercicios = [], agora = Date.now()) {
     { id: 'recorde-1', icone: '🏆', nome: 'Superação', descricao: 'Bata seu primeiro recorde', atual: recordes, alvo: 1 },
     { id: 'recorde-25', icone: '📈', nome: 'Sempre mais', descricao: 'Bata 25 recordes', atual: recordes, alvo: 25 },
     { id: 'series-500', icone: '🔁', nome: 'Repetição é tudo', descricao: 'Complete 500 séries', atual: series, alvo: 500 },
-    { id: 'tonelada', icone: '🏋️', nome: 'Uma tonelada', descricao: 'Levante 1 t num único treino', atual: Math.round(maiorTreino * 10) / 10, alvo: 1 },
-    { id: 'toneladas-100', icone: '🦍', nome: 'Força bruta', descricao: 'Levante 100 t no total', atual: Math.round(toneladas), alvo: 100 },
+    { id: 'treino-pesado', icone: '🏋️', nome: 'Treino pesado', descricao: '25 séries num único treino', atual: maisSeriesNumTreino, alvo: 25 },
+    { id: 'series-1000', icone: '🦍', nome: 'Mil séries', descricao: 'Complete 1.000 séries', atual: series, alvo: 1000 },
     { id: 'cardio-300', icone: '❤️', nome: 'Coração de atleta', descricao: '300 min de cardio no total', atual: minutosCardio, alvo: 300 },
     { id: 'corpo-todo', icone: '🧍', nome: 'Corpo completo', descricao: 'Treine todos os grupos em 30 dias', atual: [...gruposRecentes].filter(Boolean).length, alvo: totalGrupos },
   ]

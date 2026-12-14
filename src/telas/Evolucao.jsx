@@ -14,10 +14,6 @@ import Corpo from '../componentes/Corpo'
 import GraficoLinha from '../componentes/graficos/GraficoLinha'
 import GraficoBarras from '../componentes/graficos/GraficoBarras'
 
-// 12400 -> "12,4 t" | 850 -> "850 kg"
-const formatarVolume = (v) =>
-  v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} t` : kg(Math.round(v))
-
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
 export default function Evolucao({ onVoltar }) {
@@ -59,20 +55,25 @@ export default function Evolucao({ onVoltar }) {
 // ---------- 1. Números principais ----------
 function Numeros({ historico }) {
   const r = resumoGeral(historico)
+  const horas = Math.floor(r.minutosSemana / 60)
+  const tempo = horas > 0 ? `${horas}h${String(r.minutosSemana % 60).padStart(2, '0')}` : `${r.minutosSemana} min`
   const blocos = [
-    { valor: r.treinosSemana, rotulo: 'treinos esta semana' },
-    { valor: r.treinos30, rotulo: 'treinos em 30 dias' },
-    { valor: formatarVolume(r.volume7), rotulo: 'levantados em 7 dias' },
-    { valor: r.recordes30, rotulo: 'recordes em 30 dias' },
+    { valor: r.treinosSemana, rotulo: r.treinosSemana === 1 ? 'treino' : 'treinos' },
+    { valor: r.seriesSemana, rotulo: r.seriesSemana === 1 ? 'série' : 'séries' },
+    { valor: tempo, rotulo: 'treinando' },
+    { valor: r.recordesSemana, rotulo: r.recordesSemana === 1 ? 'recorde' : 'recordes' },
   ]
   return (
-    <section className="numeros">
+    <section>
+      <h2 className="secao-titulo">Esta semana</h2>
+      <div className="numeros">
       {blocos.map((b) => (
         <div key={b.rotulo} className="numero">
           <strong>{b.valor}</strong>
           <span>{b.rotulo}</span>
         </div>
       ))}
+      </div>
     </section>
   )
 }

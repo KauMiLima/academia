@@ -20,11 +20,6 @@ export function grupoDoExercicio(id, meusExercicios = []) {
   return meusExercicios.find((e) => e.id === id)?.grupo ?? null
 }
 
-// Soma de peso × reps (a "tonelagem" do treino)
-export function volume(series) {
-  return series.filter((s) => !ehCardio(s)).reduce((soma, s) => soma + s.peso * s.reps, 0)
-}
-
 // Treinos por semana, das mais antigas para a atual
 export function treinosPorSemana(historico, semanas = 8, agora = Date.now()) {
   const atual = inicioDaSemana(agora)
@@ -105,14 +100,15 @@ export function recordesRecentes(historico, dias = 30, agora = Date.now()) {
   return recordes.sort((a, b) => b.data - a.data)
 }
 
-// Números do topo do painel
+// Números do topo do painel (todos contam a semana atual, de segunda até hoje)
 export function resumoGeral(historico, agora = Date.now()) {
-  const ultimos = (dias) => historico.filter((s) => agora - s.data <= dias * DIA)
-  const semanaAtual = inicioDaSemana(agora)
+  const semana = historico.filter((s) => s.data >= inicioDaSemana(agora))
+  const seriesDe = (sessao) =>
+    sessao.exercicios.reduce((n, e) => n + e.series.filter((serie) => serie.tempo == null).length, 0)
   return {
-    treinos30: ultimos(30).length,
-    treinosSemana: historico.filter((s) => s.data >= semanaAtual).length,
-    volume7: ultimos(7).reduce((soma, s) => soma + s.exercicios.reduce((v, e) => v + volume(e.series), 0), 0),
-    recordes30: recordesRecentes(historico, 30, agora).length,
+    treinosSemana: semana.length,
+    seriesSemana: semana.reduce((n, s) => n + seriesDe(s), 0),
+    minutosSemana: Math.round(semana.reduce((n, s) => n + (s.duracao ?? 0), 0) / 60000),
+    recordesSemana: recordesRecentes(historico, 7, agora).filter((r) => r.data >= inicioDaSemana(agora)).length,
   }
 }
