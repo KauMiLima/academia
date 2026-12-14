@@ -6,6 +6,8 @@ import EditarSerie from '../componentes/EditarSerie'
 import EditarCardio from '../componentes/EditarCardio'
 import FormularioCardio from '../componentes/FormularioCardio'
 import IconeCardio from '../componentes/IconeCardio'
+import TrocarExercicio from '../componentes/TrocarExercicio'
+import { prepararExercicio } from '../logica/prepararExercicio'
 import { grupos } from '../dados/exercicios'
 import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
@@ -16,6 +18,7 @@ import { formatarData, formatarTempo, kg, resumirCardio, resumirSeries } from '.
 export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const descanso = useDescanso()
   const [editando, setEditando] = useState(null) // número (índice) da série sendo corrigida
+  const [trocando, setTrocando] = useState(false)
   useTelaLigada(true)
 
   const indice = treino.atual
@@ -59,6 +62,23 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
     setEditando(null)
   }
 
+  // Troca o exercício atual por outro.
+  // Sem séries feitas: o novo entra no lugar. Com séries: o atual fica e o novo entra logo depois.
+  function trocarExercicio(escolhido) {
+    const novo = prepararExercicio(escolhido)
+    setTreino((t) => {
+      const lista = [...t.exercicios]
+      if (lista[indice].feitas.length === 0) {
+        lista[indice] = novo
+        return { ...t, exercicios: lista }
+      }
+      lista.splice(indice + 1, 0, novo)
+      return { ...t, exercicios: lista, atual: indice + 1 }
+    })
+    setTrocando(false)
+    setEditando(null)
+  }
+
   function serieExtra() {
     setTreino((t) => ({
       ...t,
@@ -92,6 +112,9 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
           />
         )}
         <h1>{ex.nome}</h1>
+        <button className="link trocar" onClick={() => setTrocando(true)}>
+          ⇄ Trocar exercício
+        </button>
         <p className="exercicio-faixa">
           {ehCardio
             ? `${ex.tempoMin}–${ex.tempoMax} min · depois sobe ${ex.intensidadeNome.toLowerCase()}`
@@ -173,6 +196,15 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       </nav>
 
       <Descanso descanso={descanso} />
+
+      {trocando && (
+        <TrocarExercicio
+          atual={ex}
+          idsNoTreino={treino.exercicios.map((e) => e.id)}
+          onEscolher={trocarExercicio}
+          onFechar={() => setTrocando(false)}
+        />
+      )}
 
       {editando !== null && ex.feitas[editando] && ehCardio && (
         <EditarCardio

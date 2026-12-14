@@ -6,8 +6,9 @@ import Resumo from './telas/Resumo'
 import Historico from './telas/Historico'
 import Evolucao from './telas/Evolucao'
 import Nivel from './telas/Nivel'
-import { gravarTreinoAtual, lerTreinoAtual, salvarSessao, ultimaVez } from './armazenamento'
-import { metaInicial, proximoTreino } from './logica/progressao'
+import { gravarTreinoAtual, lerTreinoAtual, salvarSessao } from './armazenamento'
+import { proximoTreino } from './logica/progressao'
+import { prepararExercicio } from './logica/prepararExercicio'
 
 export default function App() {
   // Se o app fechou no meio do treino, continua de onde parou
@@ -24,11 +25,7 @@ export default function App() {
     setTreino({
       inicio: Date.now(),
       atual: 0,
-      exercicios: exercicios.map((ex) => {
-        const ultima = ultimaVez(ex.id)
-        const meta = metaInicial(ex, ultima)
-        return { ...ex, ultima, metaInicial: meta, meta, feitas: [], proximo: null }
-      }),
+      exercicios: exercicios.map(prepararExercicio),
     })
     setTela('treino')
   }
