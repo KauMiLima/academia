@@ -73,3 +73,18 @@ export function apagarTreinoSalvo(id) {
     lerTreinosSalvos().filter((t) => t.id !== id),
   )
 }
+
+// Corrigir um treino já finalizado (identificado pela data em que foi salvo)
+export function substituirSessao(data, sessao) {
+  gravar(
+    CHAVE_HISTORICO,
+    lerHistorico().map((s) => (s.data === data ? sessao : s)),
+  )
+}
+
+export function apagarSessao(data) {
+  gravar(
+    CHAVE_HISTORICO,
+    lerHistorico().filter((s) => s.data !== data),
+  )
+}

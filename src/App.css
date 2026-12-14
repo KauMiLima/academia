@@ -1276,3 +1276,21 @@ button.serie {
   margin: 0 -4px;
   padding: 0 4px;
 }
+
+/* ---------- Editar treino finalizado ---------- */
+.editar-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.editar-acoes {
+  display: flex;
+  gap: 14px;
+  flex: none;
+}
+
+.editar-acoes .trocar {
+  padding: 10px 0;
+}

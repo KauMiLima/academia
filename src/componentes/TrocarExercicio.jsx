@@ -4,7 +4,9 @@ import { lerMeusExercicios } from '../armazenamento'
 
 // Painel para escolher outro exercício no meio do treino
 // (ex.: o aparelho está ocupado). O grupo do exercício atual aparece primeiro.
-export default function TrocarExercicio({ atual, idsNoTreino, onEscolher, onFechar }) {
+// aviso: texto opcional embaixo do título. Só mostra exercícios do mesmo tipo (musculação ou cardio).
+export default function TrocarExercicio({ atual, idsNoTreino, aviso, onEscolher, onFechar }) {
+  const cardio = atual.tipo === 'tempo'
   const [busca, setBusca] = useState('')
   const meus = lerMeusExercicios()
 
@@ -15,7 +17,11 @@ export default function TrocarExercicio({ atual, idsNoTreino, onEscolher, onFech
     .map((g) => ({
       ...g,
       exercicios: [...g.exercicios.map((e) => ({ ...e, grupo: g.id })), ...meus.filter((e) => e.grupo === g.id)].filter(
-        (e) => e.id !== atual.id && !idsNoTreino.includes(e.id) && e.nome.toLowerCase().includes(termo),
+        (e) =>
+          e.id !== atual.id &&
+          !idsNoTreino.includes(e.id) &&
+          (e.tipo === 'tempo') === cardio &&
+          e.nome.toLowerCase().includes(termo),
       ),
     }))
     .filter((g) => g.exercicios.length > 0)
@@ -24,9 +30,7 @@ export default function TrocarExercicio({ atual, idsNoTreino, onEscolher, onFech
     <div className="folha-fundo" onClick={onFechar}>
       <div className="folha folha-alta" onClick={(e) => e.stopPropagation()}>
         <p className="cartao-titulo">Trocar "{atual.nome}"</p>
-        {atual.feitas.length > 0 && (
-          <p className="dica">As séries que você já fez nele ficam salvas. O novo exercício entra logo depois.</p>
-        )}
+        {aviso && <p className="dica">{aviso}</p>}
         <input
           className="campo-texto"
           value={busca}

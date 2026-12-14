@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import Contador from './Contador'
 
-// Painel que sobe de baixo para corrigir ou apagar uma série
-export default function EditarSerie({ numero, serie, onSalvar, onApagar, onFechar }) {
+// Painel que sobe de baixo para corrigir ou apagar uma série.
+// Sem onApagar (série nova), o botão de apagar não aparece.
+export default function EditarSerie({ numero, serie, titulo, onSalvar, onApagar, onFechar }) {
   const [peso, setPeso] = useState(serie.peso)
   const [reps, setReps] = useState(serie.reps)
   const podeSalvar = peso !== '' && reps !== '' && Number(reps) > 0
@@ -20,7 +21,7 @@ export default function EditarSerie({ numero, serie, onSalvar, onApagar, onFecha
     <div className="folha-fundo" onClick={onFechar}>
       {/* stopPropagation: tocar dentro do painel não fecha ele */}
       <form className="folha" onClick={(e) => e.stopPropagation()} onSubmit={salvar} noValidate>
-        <p className="cartao-titulo">Corrigir série {numero}</p>
+        <p className="cartao-titulo">{titulo ?? `Corrigir série ${numero}`}</p>
 
         <div className="contadores">
           <Contador rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
@@ -28,12 +29,14 @@ export default function EditarSerie({ numero, serie, onSalvar, onApagar, onFecha
         </div>
 
         <button className="botao botao-principal" type="submit" disabled={!podeSalvar}>
-          Salvar correção
+          Salvar
         </button>
-        <div className="folha-botoes">
-          <button className="botao botao-perigo" type="button" onClick={apagar}>
-            Apagar série
-          </button>
+        <div className={onApagar ? 'folha-botoes' : 'botoes-coluna'}>
+          {onApagar && (
+            <button className="botao botao-perigo" type="button" onClick={apagar}>
+              Apagar série
+            </button>
+          )}
           <button className="botao" type="button" onClick={onFechar}>
             Cancelar
           </button>

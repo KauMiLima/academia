@@ -2,9 +2,23 @@ import { useState } from 'react'
 import { lerHistorico } from '../armazenamento'
 import { formatarDataLonga, resumirSeries } from '../formatar'
 import Backup from '../componentes/Backup'
+import EditarTreino from './EditarTreino'
 
 export default function Historico({ onVoltar }) {
   const [sessoes, setSessoes] = useState(lerHistorico)
+  const [editando, setEditando] = useState(null) // treino sendo corrigido
+
+  if (editando) {
+    return (
+      <EditarTreino
+        sessao={editando}
+        onFechar={(salvou) => {
+          if (salvou) setSessoes(lerHistorico())
+          setEditando(null)
+        }}
+      />
+    )
+  }
 
   return (
     <div className="tela">
@@ -22,7 +36,12 @@ export default function Historico({ onVoltar }) {
 
       {sessoes.map((sessao) => (
         <section key={sessao.data} className="cartao">
-          <p className="cartao-titulo">{formatarDataLonga(sessao.data)}</p>
+          <div className="editar-cabecalho">
+            <p className="cartao-titulo">{formatarDataLonga(sessao.data)}</p>
+            <button className="link link-forte" onClick={() => setEditando(sessao)}>
+              Editar
+            </button>
+          </div>
           <ul className="historico-lista">
             {sessao.exercicios.map((e) => (
               <li key={e.id}>

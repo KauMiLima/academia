@@ -201,6 +201,11 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
         <TrocarExercicio
           atual={ex}
           idsNoTreino={treino.exercicios.map((e) => e.id)}
+          aviso={
+            ex.feitas.length > 0
+              ? 'As séries que você já fez nele ficam salvas. O novo exercício entra logo depois.'
+              : null
+          }
           onEscolher={trocarExercicio}
           onFechar={() => setTrocando(false)}
         />
