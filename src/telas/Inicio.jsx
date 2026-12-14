@@ -14,9 +14,10 @@ import { formatarData, resumirSeries } from '../formatar'
 import { ultimoBackup } from '../backup'
 import Corpo from '../componentes/Corpo'
 import IconeCardio from '../componentes/IconeCardio'
+import CartaoNivel from '../componentes/CartaoNivel'
 import NomeTreino from '../componentes/NomeTreino'
 
-export default function Inicio({ onComecar, onHistorico, onEvolucao }) {
+export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) {
   const [gruposEscolhidos, setGruposEscolhidos] = useState([])
   // Guardamos os ids na ordem em que você tocou: essa vira a ordem do treino
   const [escolhidos, setEscolhidos] = useState([])
@@ -135,6 +136,8 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao }) {
           </button>
         </div>
       </header>
+
+      {!editandoTreino && <CartaoNivel onAbrir={onNivel} />}
 
       {lembrarBackup && !editandoTreino && (
         <button className="aviso aviso-manter lembrete" onClick={onHistorico}>

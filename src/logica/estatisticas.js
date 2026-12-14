@@ -6,7 +6,7 @@ const DIA = 24 * 60 * 60 * 1000
 const ehCardio = (serie) => serie.tempo != null
 
 // Segunda-feira 00:00 da semana de uma data
-function inicioDaSemana(timestamp) {
+export function inicioDaSemana(timestamp) {
   const d = new Date(timestamp)
   d.setHours(0, 0, 0, 0)
   const diasDesdeSegunda = (d.getDay() + 6) % 7

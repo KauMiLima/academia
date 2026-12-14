@@ -1,8 +1,27 @@
 import { formatarDataLonga, resumirSeries } from '../formatar'
+import { lerHistorico, lerMeusExercicios } from '../armazenamento'
+import { calcularXp, conquistas, nivelDoXp } from '../logica/gamificacao'
+import BarraXp from '../componentes/BarraXp'
+
+// Compara o antes e o depois deste treino
+function ganhos(sessao) {
+  const historico = lerHistorico()
+  const deste = calcularXp(historico).sessoes.find((s) => s.data === sessao.data)
+  if (!deste) return null
+  const semEste = historico.filter((s) => s.data !== sessao.data)
+  const total = calcularXp(historico).total
+  const antes = nivelDoXp(total - deste.xp)
+  const depois = nivelDoXp(total)
+  const meus = lerMeusExercicios()
+  const jaTinha = new Set(conquistas(semEste, meus, sessao.data).filter((c) => c.desbloqueada).map((c) => c.id))
+  const novas = conquistas(historico, meus, sessao.data).filter((c) => c.desbloqueada && !jaTinha.has(c.id))
+  return { deste, antes, depois, novas }
+}
 
 export default function Resumo({ sessao, onVoltar }) {
   const minutos = Math.round(sessao.duracao / 60000)
   const totalSeries = sessao.exercicios.reduce((soma, e) => soma + e.series.length, 0)
+  const g = sessao.exercicios.length > 0 ? ganhos(sessao) : null
 
   return (
     <div className="tela">
@@ -25,6 +44,32 @@ export default function Resumo({ sessao, onVoltar }) {
           <span>séries</span>
         </div>
       </div>
+
+      {g && (
+        <section className={`cartao cartao-xp ${g.depois.nivel > g.antes.nivel ? 'subiu-nivel' : ''}`}>
+          {g.depois.nivel > g.antes.nivel && (
+            <p className="subiu-nivel-texto">
+              {g.depois.rank.icone} Subiu para o nível {g.depois.nivel}!
+              {g.depois.rank.nome !== g.antes.rank.nome && ` Agora você é ${g.depois.rank.nome}!`}
+            </p>
+          )}
+          <p className="xp-ganho">+{g.deste.xp} XP</p>
+          <ul className="xp-motivos">
+            {g.deste.motivos.map((m) => (
+              <li key={m.texto}>
+                <span>{m.texto}</span>
+                <span>+{m.xp}</span>
+              </li>
+            ))}
+          </ul>
+          <BarraXp info={g.depois} />
+          {g.novas.map((c) => (
+            <p key={c.id} className="aviso aviso-carga">
+              {c.icone} <strong>Nova conquista: {c.nome}</strong> · {c.descricao}
+            </p>
+          ))}
+        </section>
+      )}
 
       {sessao.exercicios.length === 0 && <p className="dica">Nenhuma série registrada, nada foi salvo.</p>}
 
