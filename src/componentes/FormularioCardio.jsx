@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Contador from './Contador'
+import LerFotoCardio from './LerFotoCardio'
 import { useCronometro } from '../hooks/useCronometro'
 import { prepararAudio, tocarAlarme } from '../alarme'
 import { formatarTempo, intensidade as textoIntensidade } from '../formatar'
@@ -7,7 +8,7 @@ import { formatarTempo, intensidade as textoIntensidade } from '../formatar'
 export default function FormularioCardio({ ex, onRegistrar }) {
   const cronometro = useCronometro()
   const [tempo, setTempo] = useState(ex.meta.tempo ?? '')
-  const [versaoTempo, setVersaoTempo] = useState(0) // muda para o campo "tempo" se atualizar
+  const [versao, setVersao] = useState(0) // muda para os campos se atualizarem (cronômetro ou foto)
   const [intensidade, setIntensidade] = useState(ex.meta.intensidade ?? '')
   const [distancia, setDistancia] = useState('')
   const avisou = useRef(false)
@@ -36,7 +37,7 @@ export default function FormularioCardio({ ex, onRegistrar }) {
       const minutos = Math.round(cronometro.segundos / 60)
       if (minutos > 0) {
         setTempo(minutos)
-        setVersaoTempo((v) => v + 1)
+        setVersao((v) => v + 1)
       }
     } else {
       prepararAudio() // libera o som (exigência do iPhone)
@@ -93,11 +94,28 @@ export default function FormularioCardio({ ex, onRegistrar }) {
         </div>
       </div>
 
-      <p className="dica">Usou o timer da máquina? É só preencher abaixo.</p>
+      <p className="dica">Usou o timer da máquina? Tire uma foto do painel ou preencha abaixo.</p>
+
+      <LerFotoCardio
+        intensidadeNome={ex.intensidadeNome}
+        onTempo={(min) => {
+          setTempo(min)
+          setVersao((v) => v + 1)
+        }}
+        onDistancia={(km) => {
+          setDistancia(km)
+          setVersao((v) => v + 1)
+        }}
+        onIntensidade={(n) => {
+          setIntensidade(n)
+          setVersao((v) => v + 1)
+        }}
+      />
 
       <div className="contadores">
-        <Contador key={versaoTempo} rotulo="Tempo" valor={tempo} passo={1} onChange={setTempo} sufixo="min" />
+        <Contador key={`tempo-${versao}`} rotulo="Tempo" valor={tempo} passo={1} onChange={setTempo} sufixo="min" />
         <Contador
+          key={`intensidade-${versao}`}
           rotulo={ex.intensidadeNome}
           valor={intensidade}
           passo={ex.passoIntensidade}
@@ -105,7 +123,7 @@ export default function FormularioCardio({ ex, onRegistrar }) {
           sufixo={ex.unidade}
           decimal
         />
-        <Contador rotulo="Distância (opcional)" valor={distancia} passo={0.5} onChange={setDistancia} sufixo="km" decimal />
+        <Contador key={`distancia-${versao}`} rotulo="Distância (opcional)" valor={distancia} passo={0.5} onChange={setDistancia} sufixo="km" decimal />
       </div>
 
       <button className="botao botao-principal" type="submit" disabled={!podeRegistrar}>

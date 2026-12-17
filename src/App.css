@@ -1294,3 +1294,24 @@ button.serie {
 .editar-acoes .trocar {
   padding: 10px 0;
 }
+
+/* ---------- Ler foto do painel ---------- */
+.ler-foto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ler-foto-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ler-foto-imagem {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--fundo);
+}
