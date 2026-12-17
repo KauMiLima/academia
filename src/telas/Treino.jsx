@@ -14,6 +14,7 @@ import { useTelaLigada } from '../hooks/useTelaLigada'
 import { recalcularExercicio } from '../logica/progressao'
 import { prepararAudio } from '../alarme'
 import { formatarData, formatarTempo, kg, resumirCardio, resumirSeries } from '../formatar'
+import Icone from '../componentes/Icone'
 
 export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const descanso = useDescanso()
@@ -113,7 +114,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
         )}
         <h1>{ex.nome}</h1>
         <button className="link trocar" onClick={() => setTrocando(true)}>
-          ⇄ Trocar exercício
+          <Icone nome="swap" /> Trocar exercício
         </button>
         <p className="exercicio-faixa">
           {ehCardio
@@ -139,9 +140,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
                 <button className={`serie serie-${s.tipo}`} onClick={() => setEditando(i)}>
                   <span className="serie-numero">{i + 1}</span>
                   <span>{ehCardio ? resumirCardio(s) : `${kg(s.peso)} × ${s.reps}`}</span>
-                  <span className="serie-editar" aria-hidden="true">
-                    ✎
-                  </span>
+                  <Icone nome="pencil" className="serie-editar" />
                 </button>
               </li>
             ))}
@@ -154,7 +153,9 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
 
       {concluido ? (
         <section className="cartao">
-          <p className="cartao-titulo">Exercício concluído ✅</p>
+          <p className="cartao-titulo titulo-icone">
+            <Icone nome="check-circle" className="icone-destaque" /> Exercício concluído
+          </p>
           <p className={`aviso aviso-${ex.proximo.tipo}`}>
             <strong>Próximo treino:</strong> {ex.proximo.texto}
           </p>
@@ -165,7 +166,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
               </button>
             ) : (
               <button className="botao botao-principal" onClick={() => irPara(indice + 1)}>
-                Próximo exercício →
+                Próximo exercício <Icone nome="arrow-right" />
               </button>
             )}
             {!ehCardio && (
@@ -188,10 +189,10 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
 
       <nav className="navegacao">
         <button className="link" disabled={indice === 0} onClick={() => irPara(indice - 1)}>
-          ← Anterior
+          <Icone nome="arrow-left" /> Anterior
         </button>
         <button className="link" disabled={ehUltimoExercicio} onClick={() => irPara(indice + 1)}>
-          Pular →
+          Pular <Icone nome="arrow-right" />
         </button>
       </nav>
 

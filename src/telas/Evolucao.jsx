@@ -13,6 +13,7 @@ import { formatarData, intensidade, kg, resumirSeries } from '../formatar'
 import Corpo from '../componentes/Corpo'
 import GraficoLinha from '../componentes/graficos/GraficoLinha'
 import GraficoBarras from '../componentes/graficos/GraficoBarras'
+import Icone from '../componentes/Icone'
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
@@ -26,7 +27,7 @@ export default function Evolucao({ onVoltar }) {
     <div className="tela">
       <header className="topo">
         <button className="link" onClick={onVoltar}>
-          ← Voltar
+          <Icone nome="arrow-left" /> Voltar
         </button>
         <h1 className="topo-titulo">Evolução</h1>
         <span />
@@ -183,7 +184,9 @@ function Recordes({ historico }) {
   const recordes = recordesRecentes(historico, 30).slice(0, 5)
   return (
     <section className="cartao">
-      <p className="cartao-titulo">Recordes recentes 🏆</p>
+      <p className="cartao-titulo titulo-icone">
+        <Icone nome="trophy" className="icone-destaque" /> Recordes recentes
+      </p>
       {recordes.length === 0 ? (
         <p className="exercicio-detalhe">Nenhum recorde nos últimos 30 dias. O próximo vem aí!</p>
       ) : (

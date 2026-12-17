@@ -4,6 +4,7 @@ import LerFotoCardio from './LerFotoCardio'
 import { useCronometro } from '../hooks/useCronometro'
 import { prepararAudio, tocarAlarme } from '../alarme'
 import { formatarTempo, intensidade as textoIntensidade } from '../formatar'
+import Icone from './Icone'
 
 export default function FormularioCardio({ ex, onRegistrar }) {
   const cronometro = useCronometro()
@@ -83,7 +84,11 @@ export default function FormularioCardio({ ex, onRegistrar }) {
         <div className="descanso-barra">
           <div style={{ transform: `scaleX(${progresso})` }} />
         </div>
-        {bateuMeta && <p className="cronometro-aviso">Meta de tempo batida! 🎉</p>}
+        {bateuMeta && (
+          <p className="cronometro-aviso">
+            <Icone nome="check-circle" /> Meta de tempo batida!
+          </p>
+        )}
         <div className="folha-botoes">
           <button type="button" className="botao" onClick={zerar} disabled={cronometro.segundos === 0}>
             Zerar

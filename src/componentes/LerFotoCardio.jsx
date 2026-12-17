@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { lerPainel } from '../logica/lerPainel'
+import Icone from './Icone'
 
 // Botão "Ler foto do painel": preenche o tempo sozinho e mostra os outros
 // números encontrados para você dizer o que é cada um.
@@ -43,7 +44,13 @@ export default function LerFotoCardio({ intensidadeNome, onTempo, onDistancia, o
   return (
     <div className="ler-foto">
       <button type="button" className="botao" onClick={() => seletor.current.click()} disabled={estado === 'lendo'}>
-        {estado === 'lendo' ? `Lendo a foto... ${Math.round(progresso * 100)}%` : '📷 Ler foto do painel'}
+        {estado === 'lendo' ? (
+          `Lendo a foto... ${Math.round(progresso * 100)}%`
+        ) : (
+          <>
+            <Icone nome="camera" /> Ler foto do painel
+          </>
+        )}
       </button>
       <input ref={seletor} type="file" accept="image/*" hidden onChange={ler} />
 

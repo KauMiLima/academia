@@ -16,6 +16,7 @@ import Corpo from '../componentes/Corpo'
 import IconeCardio from '../componentes/IconeCardio'
 import CartaoNivel from '../componentes/CartaoNivel'
 import NomeTreino from '../componentes/NomeTreino'
+import Icone from '../componentes/Icone'
 
 export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) {
   const [gruposEscolhidos, setGruposEscolhidos] = useState([])
@@ -142,7 +143,9 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
       {lembrarBackup && !editandoTreino && (
         <button className="aviso aviso-manter lembrete" onClick={onHistorico}>
           {ultimo ? 'Faz mais de uma semana sem backup.' : 'Você ainda não fez backup dos seus treinos.'}{' '}
-          <strong>Fazer agora →</strong>
+          <strong>
+            Fazer agora <Icone nome="arrow-right" />
+          </strong>
         </button>
       )}
 
@@ -165,7 +168,7 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
                       </span>
                     </span>
                     <span className="treino-salvo-play" aria-hidden="true">
-                      ▶
+                      <Icone nome="play" />
                     </span>
                   </button>
                   <div className="treino-salvo-acoes">
@@ -207,7 +210,11 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
                   <Corpo destaque={[g.id]} lado={g.lado} titulo={g.nome} />
                 )}
                 <span className="grupo-cartao-nome">{g.nome}</span>
-                {ativo && <span className="grupo-cartao-check">✓</span>}
+                {ativo && (
+                  <span className="grupo-cartao-check">
+                    <Icone nome="check" />
+                  </span>
+                )}
               </button>
             )
           })}
@@ -244,7 +251,7 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
                     </button>
                     {ex.meu && (
                       <button className="remover" onClick={() => removerExercicio(ex.id)} aria-label={`Remover ${ex.nome}`}>
-                        ×
+                        <Icone nome="x" />
                       </button>
                     )}
                   </div>

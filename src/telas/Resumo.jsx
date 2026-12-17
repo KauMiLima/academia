@@ -2,6 +2,7 @@ import { formatarDataLonga, resumirSeries } from '../formatar'
 import { lerHistorico, lerMeusExercicios } from '../armazenamento'
 import { calcularXp, conquistas, nivelDoXp } from '../logica/gamificacao'
 import BarraXp from '../componentes/BarraXp'
+import Icone from '../componentes/Icone'
 
 // Compara o antes e o depois deste treino
 function ganhos(sessao) {
@@ -26,7 +27,9 @@ export default function Resumo({ sessao, onVoltar }) {
   return (
     <div className="tela">
       <header className="topo">
-        <h1>Treino concluído 🎉</h1>
+        <h1 className="titulo-icone">
+          <Icone nome="check-circle" className="icone-destaque" /> Treino concluído
+        </h1>
       </header>
       <p className="dica">{formatarDataLonga(sessao.data)}</p>
 
@@ -49,7 +52,8 @@ export default function Resumo({ sessao, onVoltar }) {
         <section className={`cartao cartao-xp ${g.depois.nivel > g.antes.nivel ? 'subiu-nivel' : ''}`}>
           {g.depois.nivel > g.antes.nivel && (
             <p className="subiu-nivel-texto">
-              {g.depois.rank.icone} Subiu para o nível {g.depois.nivel}!
+              <Icone nome={g.depois.rank.icone} style={{ color: g.depois.rank.cor }} /> Subiu para o nível{' '}
+              {g.depois.nivel}!
               {g.depois.rank.nome !== g.antes.rank.nome && ` Agora você é ${g.depois.rank.nome}!`}
             </p>
           )}
@@ -65,7 +69,7 @@ export default function Resumo({ sessao, onVoltar }) {
           <BarraXp info={g.depois} />
           {g.novas.map((c) => (
             <p key={c.id} className="aviso aviso-carga">
-              {c.icone} <strong>Nova conquista: {c.nome}</strong> · {c.descricao}
+              <Icone nome={c.icone} /> <strong>Nova conquista: {c.nome}</strong> · {c.descricao}
             </p>
           ))}
         </section>

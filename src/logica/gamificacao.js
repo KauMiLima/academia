@@ -19,12 +19,13 @@ export const TREINOS_POR_SEMANA = 3
 const custoDoNivel = (n) => 100 + 75 * (n - 1)
 
 export const ranks = [
-  { nome: 'Bronze', icone: '🥉', aPartirDo: 1 },
-  { nome: 'Prata', icone: '🥈', aPartirDo: 5 },
-  { nome: 'Ouro', icone: '🥇', aPartirDo: 10 },
-  { nome: 'Platina', icone: '💠', aPartirDo: 15 },
-  { nome: 'Diamante', icone: '💎', aPartirDo: 20 },
-  { nome: 'Lenda', icone: '👑', aPartirDo: 30 },
+  // icone = nome do ícone em componentes/Icone.jsx; cor = cor do rank
+  { nome: 'Bronze', icone: 'medal', cor: '#cd8b52', aPartirDo: 1 },
+  { nome: 'Prata', icone: 'medal', cor: '#c3cad2', aPartirDo: 5 },
+  { nome: 'Ouro', icone: 'medal', cor: '#f0c84b', aPartirDo: 10 },
+  { nome: 'Platina', icone: 'shield', cor: '#7fd8cf', aPartirDo: 15 },
+  { nome: 'Diamante', icone: 'gem', cor: '#8cc2ff', aPartirDo: 20 },
+  { nome: 'Lenda', icone: 'crown', cor: '#c6f432', aPartirDo: 30 },
 ]
 
 export function nivelDoXp(xpTotal) {
@@ -139,20 +140,20 @@ export function conquistas(historico, meusExercicios = [], agora = Date.now()) {
   const totalGrupos = grupos.length
 
   const lista = [
-    { id: 'treino-1', icone: '🎯', nome: 'Primeiro passo', descricao: 'Finalize seu primeiro treino', atual: treinos, alvo: 1 },
-    { id: 'treino-10', icone: '🔥', nome: 'Pegando o ritmo', descricao: 'Finalize 10 treinos', atual: treinos, alvo: 10 },
-    { id: 'treino-50', icone: '💪', nome: 'Rato de academia', descricao: 'Finalize 50 treinos', atual: treinos, alvo: 50 },
-    { id: 'treino-100', icone: '🏛️', nome: 'Centurião', descricao: 'Finalize 100 treinos', atual: treinos, alvo: 100 },
-    { id: 'semana-1', icone: '📅', nome: 'Semana completa', descricao: `${TREINOS_POR_SEMANA} treinos na mesma semana`, atual: Math.min(semanasSeguidas, 1), alvo: 1 },
-    { id: 'semana-4', icone: '🗓️', nome: 'Mês de ferro', descricao: '4 semanas completas seguidas', atual: semanasSeguidas, alvo: 4 },
-    { id: 'semana-12', icone: '⛓️', nome: 'Inquebrável', descricao: '12 semanas completas seguidas', atual: semanasSeguidas, alvo: 12 },
-    { id: 'recorde-1', icone: '🏆', nome: 'Superação', descricao: 'Bata seu primeiro recorde', atual: recordes, alvo: 1 },
-    { id: 'recorde-25', icone: '📈', nome: 'Sempre mais', descricao: 'Bata 25 recordes', atual: recordes, alvo: 25 },
-    { id: 'series-500', icone: '🔁', nome: 'Repetição é tudo', descricao: 'Complete 500 séries', atual: series, alvo: 500 },
-    { id: 'treino-pesado', icone: '🏋️', nome: 'Treino pesado', descricao: '25 séries num único treino', atual: maisSeriesNumTreino, alvo: 25 },
-    { id: 'series-1000', icone: '🦍', nome: 'Mil séries', descricao: 'Complete 1.000 séries', atual: series, alvo: 1000 },
-    { id: 'cardio-300', icone: '❤️', nome: 'Coração de atleta', descricao: '300 min de cardio no total', atual: minutosCardio, alvo: 300 },
-    { id: 'corpo-todo', icone: '🧍', nome: 'Corpo completo', descricao: 'Treine todos os grupos em 30 dias', atual: [...gruposRecentes].filter(Boolean).length, alvo: totalGrupos },
+    { id: 'treino-1', icone: 'target', nome: 'Primeiro passo', descricao: 'Finalize seu primeiro treino', atual: treinos, alvo: 1 },
+    { id: 'treino-10', icone: 'flame', nome: 'Pegando o ritmo', descricao: 'Finalize 10 treinos', atual: treinos, alvo: 10 },
+    { id: 'treino-50', icone: 'dumbbell', nome: 'Rato de academia', descricao: 'Finalize 50 treinos', atual: treinos, alvo: 50 },
+    { id: 'treino-100', icone: 'landmark', nome: 'Centurião', descricao: 'Finalize 100 treinos', atual: treinos, alvo: 100 },
+    { id: 'semana-1', icone: 'calendar-check', nome: 'Semana completa', descricao: `${TREINOS_POR_SEMANA} treinos na mesma semana`, atual: Math.min(semanasSeguidas, 1), alvo: 1 },
+    { id: 'semana-4', icone: 'calendar', nome: 'Mês de ferro', descricao: '4 semanas completas seguidas', atual: semanasSeguidas, alvo: 4 },
+    { id: 'semana-12', icone: 'link', nome: 'Inquebrável', descricao: '12 semanas completas seguidas', atual: semanasSeguidas, alvo: 12 },
+    { id: 'recorde-1', icone: 'trophy', nome: 'Superação', descricao: 'Bata seu primeiro recorde', atual: recordes, alvo: 1 },
+    { id: 'recorde-25', icone: 'trending-up', nome: 'Sempre mais', descricao: 'Bata 25 recordes', atual: recordes, alvo: 25 },
+    { id: 'series-500', icone: 'repeat', nome: 'Repetição é tudo', descricao: 'Complete 500 séries', atual: series, alvo: 500 },
+    { id: 'treino-pesado', icone: 'zap', nome: 'Treino pesado', descricao: '25 séries num único treino', atual: maisSeriesNumTreino, alvo: 25 },
+    { id: 'series-1000', icone: 'layers', nome: 'Mil séries', descricao: 'Complete 1.000 séries', atual: series, alvo: 1000 },
+    { id: 'cardio-300', icone: 'heart', nome: 'Coração de atleta', descricao: '300 min de cardio no total', atual: minutosCardio, alvo: 300 },
+    { id: 'corpo-todo', icone: 'person', nome: 'Corpo completo', descricao: 'Treine todos os grupos em 30 dias', atual: [...gruposRecentes].filter(Boolean).length, alvo: totalGrupos },
   ]
   return lista.map((c) => ({ ...c, atual: Math.min(c.atual, c.alvo), desbloqueada: c.atual >= c.alvo }))
 }

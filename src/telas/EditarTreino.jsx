@@ -6,6 +6,7 @@ import { formatarDataLonga, kg, resumirCardio } from '../formatar'
 import EditarSerie from '../componentes/EditarSerie'
 import EditarCardio from '../componentes/EditarCardio'
 import TrocarExercicio from '../componentes/TrocarExercicio'
+import Icone from '../componentes/Icone'
 
 // Acha a definição do exercício (para saber grupo, tipo, passos...)
 function definicao(id, meus) {
@@ -102,7 +103,7 @@ export default function EditarTreino({ sessao, onFechar }) {
             <p className="cartao-titulo">{e.nome}</p>
             <div className="editar-acoes">
               <button className="link trocar" onClick={() => setTrocando(i)}>
-                ⇄ Trocar
+                <Icone nome="swap" /> Trocar
               </button>
               <button className="link link-perigo" onClick={() => apagarExercicio(i)}>
                 Tirar
@@ -119,9 +120,7 @@ export default function EditarTreino({ sessao, onFechar }) {
                   <button className="serie" onClick={() => setEditando({ ex: i, serie: j })}>
                     <span className="serie-numero">{j + 1}</span>
                     <span>{ehCardio(e) ? resumirCardio(s) : `${kg(s.peso)} × ${s.reps}`}</span>
-                    <span className="serie-editar" aria-hidden="true">
-                      ✎
-                    </span>
+                    <Icone nome="pencil" className="serie-editar" />
                   </button>
                 </li>
               ))}

@@ -1315,3 +1315,90 @@ button.serie {
   border-radius: 12px;
   background: var(--fundo);
 }
+
+/* ---------- Ícones ---------- */
+.icone {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+}
+
+/* botões e links com ícone + texto ficam alinhados */
+.link,
+.botao,
+.trocar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.botao {
+  display: flex;
+}
+
+.titulo-icone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icone-destaque {
+  color: var(--destaque);
+}
+
+.contador-botao .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.rank-icone {
+  width: 36px;
+  height: 36px;
+}
+
+.rank-icone-grande {
+  width: 72px;
+  height: 72px;
+  stroke-width: 1.5;
+}
+
+.conquista-icone {
+  width: 28px;
+  height: 28px;
+  color: var(--destaque);
+}
+
+.conquista:not(.conquista-ok) .conquista-icone {
+  color: var(--texto-suave);
+}
+
+.cartao-nivel-desafio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cronometro-aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.serie-editar {
+  width: 14px;
+  height: 14px;
+}
+
+.treino-salvo-play .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.grupo-cartao-check .icone,
+.desafio-check .icone {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}

@@ -3,6 +3,7 @@ import { lerHistorico, lerMeusExercicios } from '../armazenamento'
 import { inicioDaSemana } from '../logica/estatisticas'
 import { XP, calcularXp, conquistas, desafiosDaSemana, nivelDoXp, ranks, xpEntre } from '../logica/gamificacao'
 import BarraXp from '../componentes/BarraXp'
+import Icone from '../componentes/Icone'
 
 const SEMANA = 7 * 24 * 60 * 60 * 1000
 
@@ -25,16 +26,14 @@ export default function Nivel({ onVoltar }) {
     <div className="tela">
       <header className="topo">
         <button className="link" onClick={onVoltar}>
-          ← Voltar
+          <Icone nome="arrow-left" /> Voltar
         </button>
         <h1 className="topo-titulo">Meu nível</h1>
         <span />
       </header>
 
       <section className="cartao nivel-destaque">
-        <span className="rank-icone rank-icone-grande" aria-hidden="true">
-          {info.rank.icone}
-        </span>
+        <Icone nome={info.rank.icone} className="rank-icone rank-icone-grande" style={{ color: info.rank.cor }} />
         <p className="nivel-numero">Nível {info.nivel}</p>
         <p className="nivel-rank">
           {info.rank.nome} · {total.toLocaleString('pt-BR')} XP no total
@@ -42,7 +41,8 @@ export default function Nivel({ onVoltar }) {
         <BarraXp info={info} />
         {info.proximoRank && (
           <p className="dica">
-            Próximo rank: {info.proximoRank.icone} {info.proximoRank.nome} no nível {info.proximoRank.aPartirDo}
+            Próximo rank: <Icone nome={info.proximoRank.icone} style={{ color: info.proximoRank.cor }} />{' '}
+            {info.proximoRank.nome} no nível {info.proximoRank.aPartirDo}
           </p>
         )}
       </section>
@@ -67,7 +67,7 @@ export default function Nivel({ onVoltar }) {
         </ul>
         <p className="exercicio-detalhe">
           {xpAgora > xpAntes
-            ? `Você já passou a semana passada em ${xpAgora - xpAntes} XP! 🔥`
+            ? `Você já passou a semana passada em ${xpAgora - xpAntes} XP!`
             : `Faltam ${xpAntes - xpAgora + 1} XP para superar a semana passada.`}
         </p>
       </section>
@@ -78,14 +78,14 @@ export default function Nivel({ onVoltar }) {
           {desafios.map((d) => (
             <li key={d.id} className={d.atual >= d.alvo ? 'desafio-feito' : ''}>
               <span className="desafio-check" aria-hidden="true">
-                {d.atual >= d.alvo ? '✓' : ''}
+                {d.atual >= d.alvo && <Icone nome="check" />}
               </span>
               <span className="desafio-texto">
                 {d.texto}
                 {d.xp && <small> · +{d.xp} XP</small>}
               </span>
               <span className="medidor-valor">
-                {d.atual}/{d.alvo}
+                {Math.min(d.atual, d.alvo)}/{d.alvo}
               </span>
             </li>
           ))}
@@ -99,9 +99,7 @@ export default function Nivel({ onVoltar }) {
         <div className="conquistas">
           {lista.map((c) => (
             <div key={c.id} className={`conquista ${c.desbloqueada ? 'conquista-ok' : ''}`}>
-              <span className="conquista-icone" aria-hidden="true">
-                {c.desbloqueada ? c.icone : '🔒'}
-              </span>
+              <Icone nome={c.desbloqueada ? c.icone : 'lock'} className="conquista-icone" />
               <strong>{c.nome}</strong>
               <span>{c.descricao}</span>
               {!c.desbloqueada && (
@@ -129,7 +127,7 @@ export default function Nivel({ onVoltar }) {
           <li>3º treino da semana: +{XP.semanaCompleta} XP</li>
         </ul>
         <p className="dica">
-          Ranks: {ranks.map((r) => `${r.icone} ${r.nome} (nv. ${r.aPartirDo})`).join(' · ')}
+          Ranks: {ranks.map((r) => `${r.nome} (nv. ${r.aPartirDo})`).join(' · ')}
         </p>
       </section>
     </div>

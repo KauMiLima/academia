@@ -6,7 +6,7 @@ export default function Descanso({ descanso }) {
     return (
       <div className="descanso descanso-fim" role="alert">
         <p className="descanso-titulo">Descanso acabou!</p>
-        <p className="descanso-sub">Bora pra próxima série 💪</p>
+        <p className="descanso-sub">Bora pra próxima série</p>
         <button className="botao botao-principal" onClick={descanso.parar}>
           Parar alarme
         </button>

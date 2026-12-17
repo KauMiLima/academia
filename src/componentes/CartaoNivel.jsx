@@ -1,6 +1,7 @@
 import { lerHistorico } from '../armazenamento'
 import { calcularXp, desafiosDaSemana, nivelDoXp } from '../logica/gamificacao'
 import BarraXp from './BarraXp'
+import Icone from './Icone'
 
 // Cartão do topo da tela inicial: nível, rank, XP e o desafio da semana
 export default function CartaoNivel({ onAbrir }) {
@@ -11,15 +12,14 @@ export default function CartaoNivel({ onAbrir }) {
   return (
     <button className="cartao-nivel" onClick={onAbrir}>
       <span className="cartao-nivel-topo">
-        <span className="rank-icone" aria-hidden="true">
-          {info.rank.icone}
-        </span>
+        <Icone nome={info.rank.icone} className="rank-icone" style={{ color: info.rank.cor }} />
         <span className="cartao-nivel-titulo">
           <strong>Nível {info.nivel}</strong>
           <span>{info.rank.nome}</span>
         </span>
         <span className="cartao-nivel-desafio">
-          {desafio.atual >= desafio.alvo ? '✅ Semana completa' : `🎯 ${desafio.atual}/${desafio.alvo} treinos na semana`}
+          <Icone nome={desafio.atual >= desafio.alvo ? 'check-circle' : 'target'} />
+          {desafio.atual >= desafio.alvo ? 'Semana completa' : `${desafio.atual}/${desafio.alvo} treinos na semana`}
         </span>
       </span>
       <BarraXp info={info} />

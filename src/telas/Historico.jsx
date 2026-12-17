@@ -3,6 +3,7 @@ import { lerHistorico } from '../armazenamento'
 import { formatarDataLonga, resumirSeries } from '../formatar'
 import Backup from '../componentes/Backup'
 import EditarTreino from './EditarTreino'
+import Icone from '../componentes/Icone'
 
 export default function Historico({ onVoltar }) {
   const [sessoes, setSessoes] = useState(lerHistorico)
@@ -24,7 +25,7 @@ export default function Historico({ onVoltar }) {
     <div className="tela">
       <header className="topo">
         <button className="link" onClick={onVoltar}>
-          ← Voltar
+          <Icone nome="arrow-left" /> Voltar
         </button>
         <h1 className="topo-titulo">Histórico</h1>
         <span />
