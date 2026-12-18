@@ -7,7 +7,10 @@ import EditarCardio from '../componentes/EditarCardio'
 import FormularioCardio from '../componentes/FormularioCardio'
 import IconeCardio from '../componentes/IconeCardio'
 import TrocarExercicio from '../componentes/TrocarExercicio'
-import { prepararExercicio } from '../logica/prepararExercicio'
+import AjustesExercicio from '../componentes/AjustesExercicio'
+import { removerAjuste, salvarAjuste } from '../armazenamento'
+import { prepararExercicio, reajustarExercicio } from '../logica/prepararExercicio'
+import { acharExercicioPadrao } from '../dados/exercicios'
 import { grupos } from '../dados/exercicios'
 import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
@@ -20,6 +23,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const descanso = useDescanso()
   const [editando, setEditando] = useState(null) // número (índice) da série sendo corrigida
   const [trocando, setTrocando] = useState(false)
+  const [ajustando, setAjustando] = useState(false)
   useTelaLigada(true)
 
   const indice = treino.atual
@@ -80,6 +84,27 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
     setEditando(null)
   }
 
+  // Ajustes da faixa: valem para hoje e para os próximos treinos
+  function aplicarFaixa(valores) {
+    setTreino((t) => ({
+      ...t,
+      exercicios: t.exercicios.map((e, i) => (i === indice ? reajustarExercicio(e, valores) : e)),
+    }))
+    setAjustando(false)
+  }
+
+  function salvarFaixa(valores) {
+    salvarAjuste(ex.id, valores)
+    aplicarFaixa({ ...valores, ajustado: true })
+  }
+
+  function voltarAoPadrao() {
+    removerAjuste(ex.id)
+    const padrao = acharExercicioPadrao(ex.id, ex)
+    const campos = ['series', 'repMin', 'repMax', 'incremento', 'descanso', 'tempoMin', 'tempoMax', 'passoTempo', 'passoIntensidade']
+    aplicarFaixa({ ...Object.fromEntries(campos.filter((c) => c in padrao).map((c) => [c, padrao[c]])), ajustado: false })
+  }
+
   function serieExtra() {
     setTreino((t) => ({
       ...t,
@@ -113,9 +138,14 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
           />
         )}
         <h1>{ex.nome}</h1>
-        <button className="link trocar" onClick={() => setTrocando(true)}>
-          <Icone nome="swap" /> Trocar exercício
-        </button>
+        <div className="exercicio-acoes">
+          <button className="link trocar" onClick={() => setTrocando(true)}>
+            <Icone nome="swap" /> Trocar exercício
+          </button>
+          <button className="link trocar" onClick={() => setAjustando(true)}>
+            <Icone nome="sliders" /> Ajustar
+          </button>
+        </div>
         <p className="exercicio-faixa">
           {ehCardio
             ? `${ex.tempoMin}–${ex.tempoMax} min · depois sobe ${ex.intensidadeNome.toLowerCase()}`
@@ -197,6 +227,16 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       </nav>
 
       <Descanso descanso={descanso} />
+
+      {ajustando && (
+        <AjustesExercicio
+          ex={ex}
+          padrao={ex.ajustado}
+          onSalvar={salvarFaixa}
+          onPadrao={voltarAoPadrao}
+          onFechar={() => setAjustando(false)}
+        />
+      )}
 
       {trocando && (
         <TrocarExercicio

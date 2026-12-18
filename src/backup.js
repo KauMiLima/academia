@@ -1,11 +1,12 @@
 // Backup: junta todos os dados do app num arquivo .json
 // que você guarda onde quiser (Drive, WhatsApp, Arquivos...).
-import { lerHistorico, lerMeusExercicios, lerTreinosSalvos } from './armazenamento'
+import { lerAjustes, lerHistorico, lerMeusExercicios, lerTreinosSalvos } from './armazenamento'
 
 const CHAVES = {
   historico: 'academia:historico',
   meusExercicios: 'academia:meus-exercicios',
   treinosSalvos: 'academia:treinos-salvos',
+  ajustes: 'academia:ajustes',
   ultimoBackup: 'academia:ultimo-backup',
 }
 
@@ -30,6 +31,7 @@ export async function salvarBackup() {
     historico: lerHistorico(),
     meusExercicios: lerMeusExercicios(),
     treinosSalvos: lerTreinosSalvos(),
+    ajustes: lerAjustes(),
   }
   const dia = new Date().toISOString().slice(0, 10)
   const nome = `academia-backup-${dia}.json`
@@ -79,6 +81,8 @@ export async function restaurarBackup(arquivo) {
   gravar(CHAVES.historico, historico)
   gravar(CHAVES.meusExercicios, juntar(lerMeusExercicios(), dados.meusExercicios ?? [], 'id'))
   gravar(CHAVES.treinosSalvos, juntar(lerTreinosSalvos(), dados.treinosSalvos ?? [], 'id'))
+  // ajustes: os do app continuam valendo; do backup entram só os que faltam
+  gravar(CHAVES.ajustes, { ...(dados.ajustes ?? {}), ...lerAjustes() })
 
   return { treinosNovos: historico.length - historicoAntes.length }
 }

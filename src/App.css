@@ -1402,3 +1402,14 @@ button.serie {
   height: 14px;
   stroke-width: 3;
 }
+
+/* ---------- Ajustes do exercício ---------- */
+.exercicio-acoes {
+  display: flex;
+  gap: 18px;
+}
+
+.remover.ajustado {
+  color: var(--destaque);
+  border-color: color-mix(in srgb, var(--destaque) 45%, var(--borda));
+}

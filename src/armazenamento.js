@@ -88,3 +88,24 @@ export function apagarSessao(data) {
     lerHistorico().filter((s) => s.data !== data),
   )
 }
+
+// Ajustes por exercício (faixa de reps, séries, descanso...), feitos por você no app.
+// Ficam guardados por id e "por cima" do padrão de dados/exercicios.js.
+const CHAVE_AJUSTES = 'academia:ajustes'
+
+export const lerAjustes = () => ler(CHAVE_AJUSTES, {})
+
+export function salvarAjuste(id, valores) {
+  gravar(CHAVE_AJUSTES, { ...lerAjustes(), [id]: valores })
+}
+
+export function removerAjuste(id) {
+  const { [id]: _removido, ...resto } = lerAjustes()
+  gravar(CHAVE_AJUSTES, resto)
+}
+
+// Devolve o exercício já com os seus ajustes aplicados
+export function comAjustes(ex) {
+  const ajuste = lerAjustes()[ex.id]
+  return ajuste ? { ...ex, ...ajuste, ajustado: true } : ex
+}

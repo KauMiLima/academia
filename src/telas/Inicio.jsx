@@ -7,7 +7,10 @@ import {
   removerMeuExercicio,
   salvarMeuExercicio,
   salvarTreinoSalvo,
+  comAjustes,
   lerHistorico,
+  removerAjuste,
+  salvarAjuste,
   ultimaVez,
 } from '../armazenamento'
 import { formatarData, resumirSeries } from '../formatar'
@@ -16,6 +19,7 @@ import Corpo from '../componentes/Corpo'
 import IconeCardio from '../componentes/IconeCardio'
 import CartaoNivel from '../componentes/CartaoNivel'
 import NomeTreino from '../componentes/NomeTreino'
+import AjustesExercicio from '../componentes/AjustesExercicio'
 import Icone from '../componentes/Icone'
 
 export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) {
@@ -26,12 +30,27 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
   const [treinosSalvos, setTreinosSalvos] = useState(lerTreinosSalvos)
   const [editandoTreino, setEditandoTreino] = useState(null) // treino salvo sendo editado
   const [pedindoNome, setPedindoNome] = useState(false)
+  const [ajustando, setAjustando] = useState(null) // exercício com o painel de ajustes aberto
+  const [, setVersaoAjustes] = useState(0) // força redesenhar depois de salvar um ajuste
 
   // Exercícios de um grupo = os da lista + os que você digitou
-  const exerciciosDoGrupo = (grupoId) => [
-    ...grupos.find((g) => g.id === grupoId).exercicios.map((e) => ({ ...e, grupo: grupoId })),
-    ...meusExercicios.filter((e) => e.grupo === grupoId),
-  ]
+  const exerciciosDoGrupo = (grupoId) =>
+    [
+      ...grupos.find((g) => g.id === grupoId).exercicios.map((e) => ({ ...e, grupo: grupoId })),
+      ...meusExercicios.filter((e) => e.grupo === grupoId),
+    ].map(comAjustes)
+
+  function salvarFaixa(valores) {
+    salvarAjuste(ajustando.id, valores)
+    setAjustando(null)
+    setVersaoAjustes((v) => v + 1)
+  }
+
+  function voltarAoPadrao() {
+    removerAjuste(ajustando.id)
+    setAjustando(null)
+    setVersaoAjustes((v) => v + 1)
+  }
 
   function alternarGrupo(id) {
     if (gruposEscolhidos.includes(id)) {
@@ -249,6 +268,13 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
                         </span>
                       </span>
                     </button>
+                    <button
+                      className={`remover ${ex.ajustado ? 'ajustado' : ''}`}
+                      onClick={() => setAjustando(ex)}
+                      aria-label={`Ajustar ${ex.nome}`}
+                    >
+                      <Icone nome="sliders" />
+                    </button>
                     {ex.meu && (
                       <button className="remover" onClick={() => removerExercicio(ex.id)} aria-label={`Remover ${ex.nome}`}>
                         <Icone nome="x" />
@@ -287,6 +313,16 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
             </div>
           </div>
         )
+      )}
+
+      {ajustando && (
+        <AjustesExercicio
+          ex={ajustando}
+          padrao={ajustando.ajustado}
+          onSalvar={salvarFaixa}
+          onPadrao={voltarAoPadrao}
+          onFechar={() => setAjustando(null)}
+        />
       )}
 
       {pedindoNome && (

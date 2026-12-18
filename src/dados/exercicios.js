@@ -120,3 +120,10 @@ export function acharExercicio(id) {
   }
   return null
 }
+
+// Valores padrão de um exercício (da lista ou, se for digitado por você, da faixa padrão)
+export function acharExercicioPadrao(id, ex) {
+  const daLista = acharExercicio(id)
+  if (daLista) return daLista
+  return ex?.tipo === 'tempo' ? faixaCardio : faixaPadrao
+}
