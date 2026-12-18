@@ -1,8 +1,9 @@
 // Cada exercício usa uma "faixa" da progressão dupla:
 // quantas séries, mínimo e máximo de repetições, quanto peso subir (kg)
 // e quanto tempo descansar entre as séries (segundos).
-const composto = { series: 3, repMin: 6, repMax: 10, incremento: 2.5, descanso: 120 }
-const isolado = { series: 3, repMin: 10, repMax: 15, incremento: 2, descanso: 75 }
+// aquecimento = quantas séries leves antes das que valem (0 a 3)
+const composto = { series: 3, repMin: 6, repMax: 10, incremento: 2.5, descanso: 120, aquecimento: 2 }
+const isolado = { series: 3, repMin: 10, repMax: 15, incremento: 2, descanso: 75, aquecimento: 1 }
 
 // Cardio não usa peso × reps: progride pelo TEMPO e depois pela INTENSIDADE.
 // Fica no mesmo nível subindo o tempo (tempoMin -> tempoMax, de passoTempo em passoTempo);
@@ -20,7 +21,7 @@ export const faixaCardio = {
 }
 
 // Faixa usada nos exercícios que você digita (dá pra mudar aqui)
-export const faixaPadrao = { series: 3, repMin: 8, repMax: 12, incremento: 2.5, descanso: 90 }
+export const faixaPadrao = { series: 3, repMin: 8, repMax: 12, incremento: 2.5, descanso: 90, aquecimento: 1 }
 
 export const grupos = [
   {

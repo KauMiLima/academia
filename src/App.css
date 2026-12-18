@@ -1437,3 +1437,46 @@ div.aviso {
 div.aviso .link {
   padding: 4px 0 0;
 }
+
+/* ---------- Aquecimento ---------- */
+.aquecimento-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aquecimento-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--borda);
+  background: var(--fundo);
+  font-variant-numeric: tabular-nums;
+}
+
+.aquecimento-feito {
+  border-style: solid;
+  color: var(--texto-suave);
+}
+
+.aquecimento-feito .desafio-check {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--destaque-texto);
+}
+
+.aquecimento-item .desafio-check {
+  width: 22px;
+  height: 22px;
+}
+
+.aquecimento-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

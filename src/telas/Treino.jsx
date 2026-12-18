@@ -8,6 +8,8 @@ import FormularioCardio from '../componentes/FormularioCardio'
 import IconeCardio from '../componentes/IconeCardio'
 import TrocarExercicio from '../componentes/TrocarExercicio'
 import AjustesExercicio from '../componentes/AjustesExercicio'
+import Aquecimento from '../componentes/Aquecimento'
+import { DESCANSO_AQUECIMENTO, seriesDeAquecimento } from '../logica/aquecimento'
 import { removerAjuste, salvarAjuste } from '../armazenamento'
 import { prepararExercicio, reajustarExercicio } from '../logica/prepararExercicio'
 import { acharExercicioPadrao } from '../dados/exercicios'
@@ -101,7 +103,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   function voltarAoPadrao() {
     removerAjuste(ex.id)
     const padrao = acharExercicioPadrao(ex.id, ex)
-    const campos = ['series', 'repMin', 'repMax', 'incremento', 'descanso', 'tempoMin', 'tempoMax', 'passoTempo', 'passoIntensidade']
+    const campos = ['series', 'repMin', 'repMax', 'incremento', 'descanso', 'aquecimento', 'tempoMin', 'tempoMax', 'passoTempo', 'passoIntensidade']
     aplicarFaixa({ ...Object.fromEntries(campos.filter((c) => c in padrao).map((c) => [c, padrao[c]])), ajustado: false })
   }
 
@@ -112,6 +114,26 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       ...t,
       exercicios: t.exercicios.map((e, i) => (i === indice ? { ...e, metaInicial: normal, meta: normal } : e)),
     }))
+  }
+
+  // ---------- Aquecimento ----------
+  const aquecimento = seriesDeAquecimento(ex)
+  const aquecimentoFeito = ex.aquecimentoFeito ?? []
+  const mostrarAquecimento = aquecimento.length > 0 && ex.feitas.length === 0 && !ex.aquecimentoPulado
+
+  function mudarAquecimento(mudanca) {
+    setTreino((t) => ({
+      ...t,
+      exercicios: t.exercicios.map((e, i) => (i === indice ? { ...e, ...mudanca } : e)),
+    }))
+  }
+
+  function marcarAquecimento(i) {
+    prepararAudio()
+    const jaFeita = aquecimentoFeito.includes(i)
+    const lista = jaFeita ? aquecimentoFeito.filter((x) => x !== i) : [...aquecimentoFeito, i]
+    mudarAquecimento({ aquecimentoFeito: lista })
+    if (!jaFeita) descanso.iniciar(DESCANSO_AQUECIMENTO) // descanso curto entre aquecimentos
   }
 
   function serieExtra() {
@@ -182,6 +204,15 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
             </button>
           )}
         </div>
+      )}
+
+      {mostrarAquecimento && (
+        <Aquecimento
+          series={aquecimento}
+          feitas={aquecimentoFeito}
+          onMarcar={marcarAquecimento}
+          onPular={() => mudarAquecimento({ aquecimentoPulado: true })}
+        />
       )}
 
       {/* Séries já feitas */}

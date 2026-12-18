@@ -25,9 +25,12 @@ export default function AjustesExercicio({ ex, padrao, onSalvar, onPadrao, onFec
         { chave: 'repMax', rotulo: 'Reps máximas', passo: 1 },
         { chave: 'incremento', rotulo: 'Subir a carga de', sufixo: 'kg', passo: 0.5, decimal: true },
         { chave: 'descanso', rotulo: 'Descanso', sufixo: 'seg', passo: 15 },
+        { chave: 'aquecimento', rotulo: 'Séries de aquecimento (0 a 3)', passo: 1 },
       ]
 
-  const [valores, setValores] = useState(() => Object.fromEntries(campos.map((c) => [c.chave, ex[c.chave]])))
+  const [valores, setValores] = useState(() =>
+    Object.fromEntries(campos.map((c) => [c.chave, ex[c.chave] ?? (c.chave === 'aquecimento' ? 1 : '')])),
+  )
   const mudar = (chave) => (v) => setValores((atual) => ({ ...atual, [chave]: v }))
 
   // Confere se faz sentido antes de salvar
@@ -41,6 +44,7 @@ export default function AjustesExercicio({ ex, padrao, onSalvar, onPadrao, onFec
   else if (!cardio && n('repMin') < 1) erro = 'As reps mínimas precisam ser pelo menos 1.'
   else if (!cardio && n('repMax') < n('repMin')) erro = 'As reps máximas não podem ser menores que as mínimas.'
   else if (!cardio && n('incremento') <= 0) erro = 'O peso para subir precisa ser maior que zero.'
+  else if (!cardio && n('aquecimento') > 3) erro = 'No máximo 3 séries de aquecimento.'
 
   function salvar(e) {
     e.preventDefault()
