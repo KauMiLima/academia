@@ -1413,3 +1413,27 @@ button.serie {
   color: var(--destaque);
   border-color: color-mix(in srgb, var(--destaque) 45%, var(--borda));
 }
+
+/* ---------- Redução de carga ---------- */
+.aviso-reducao {
+  border-color: var(--reducao);
+}
+
+div.aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.aviso-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--reducao);
+}
+
+div.aviso .link {
+  padding: 4px 0 0;
+}

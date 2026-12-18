@@ -109,3 +109,11 @@ export function comAjustes(ex) {
   const ajuste = lerAjustes()[ex.id]
   return ajuste ? { ...ex, ...ajuste, ajustado: true } : ex
 }
+
+// Todos os treinos de um exercício, do mais antigo para o mais novo (lista de séries de cada um)
+export function sessoesDoExercicio(exercicioId) {
+  return lerHistorico()
+    .filter((s) => s.exercicios.some((e) => e.id === exercicioId && e.series.length > 0))
+    .sort((a, b) => a.data - b.data)
+    .map((s) => s.exercicios.find((e) => e.id === exercicioId).series)
+}

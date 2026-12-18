@@ -105,6 +105,15 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
     aplicarFaixa({ ...Object.fromEntries(campos.filter((c) => c in padrao).map((c) => [c, padrao[c]])), ajustado: false })
   }
 
+  // Você decide: ignora a redução e segue com a meta normal
+  function recusarReducao() {
+    const normal = ex.metaInicial.semReducao
+    setTreino((t) => ({
+      ...t,
+      exercicios: t.exercicios.map((e, i) => (i === indice ? { ...e, metaInicial: normal, meta: normal } : e)),
+    }))
+  }
+
   function serieExtra() {
     setTreino((t) => ({
       ...t,
@@ -159,7 +168,21 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
       </section>
 
       {/* Recomendação antes de começar o exercício */}
-      {ex.feitas.length === 0 && <p className={`aviso aviso-${ex.metaInicial.tipo}`}>{ex.metaInicial.texto}</p>}
+      {ex.feitas.length === 0 && (
+        <div className={`aviso aviso-${ex.metaInicial.tipo}`}>
+          {ex.metaInicial.tipo === 'reducao' && (
+            <p className="aviso-titulo">
+              <Icone nome="trending-down" /> Redução de carga
+            </p>
+          )}
+          <p>{ex.metaInicial.texto}</p>
+          {ex.metaInicial.semReducao && (
+            <button className="link link-forte" onClick={recusarReducao}>
+              Prefiro manter {kg(ex.metaInicial.semReducao.peso)} hoje
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Séries já feitas */}
       {ex.feitas.length > 0 && (
