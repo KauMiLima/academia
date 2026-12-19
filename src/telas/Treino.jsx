@@ -9,6 +9,8 @@ import IconeCardio from '../componentes/IconeCardio'
 import TrocarExercicio from '../componentes/TrocarExercicio'
 import AjustesExercicio from '../componentes/AjustesExercicio'
 import Aquecimento from '../componentes/Aquecimento'
+import Anilhas from '../componentes/Anilhas'
+import { usaBarra } from '../logica/anilhas'
 import { DESCANSO_AQUECIMENTO, seriesDeAquecimento } from '../logica/aquecimento'
 import { removerAjuste, salvarAjuste } from '../armazenamento'
 import { prepararExercicio, reajustarExercicio } from '../logica/prepararExercicio'
@@ -331,7 +333,9 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
 
 function FormularioSerie({ ex, onRegistrar }) {
   const [peso, setPeso] = useState(ex.meta.peso ?? '')
+  const [versaoPeso, setVersaoPeso] = useState(0) // atualiza o campo quando a calculadora muda o peso
   const [reps, setReps] = useState(ex.meta.reps)
+  const [vendoAnilhas, setVendoAnilhas] = useState(false)
   const numeroSerie = ex.feitas.length + 1
   const podeRegistrar = peso !== '' && reps !== '' && Number(reps) > 0
 
@@ -351,9 +355,27 @@ function FormularioSerie({ ex, onRegistrar }) {
       </p>
 
       <div className="contadores">
-        <Contador rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
+        <Contador key={versaoPeso} rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
         <Contador rotulo="Reps feitas" valor={reps} passo={1} onChange={setReps} />
       </div>
+
+      {usaBarra(ex) && (
+        <button type="button" className="link link-forte" onClick={() => setVendoAnilhas(true)}>
+          <Icone nome="dumbbell" /> Quais anilhas colocar?
+        </button>
+      )}
+
+      {vendoAnilhas && (
+        <Anilhas
+          pesoInicial={Number(peso) || ex.meta.peso}
+          onUsar={(novo) => {
+            setPeso(novo)
+            setVersaoPeso((v) => v + 1)
+            setVendoAnilhas(false)
+          }}
+          onFechar={() => setVendoAnilhas(false)}
+        />
+      )}
 
       <button className="botao botao-principal" type="submit" disabled={!podeRegistrar}>
         Registrar série

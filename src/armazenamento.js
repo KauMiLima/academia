@@ -117,3 +117,9 @@ export function sessoesDoExercicio(exercicioId) {
     .sort((a, b) => a.data - b.data)
     .map((s) => s.exercicios.find((e) => e.id === exercicioId).series)
 }
+
+// Configuração da calculadora de anilhas (barra e anilhas que a sua academia tem)
+const CHAVE_ANILHAS = 'academia:anilhas'
+
+export const lerConfigAnilhas = () => ler(CHAVE_ANILHAS, null)
+export const salvarConfigAnilhas = (config) => gravar(CHAVE_ANILHAS, config)

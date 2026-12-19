@@ -29,7 +29,7 @@ export const grupos = [
     nome: 'Peito',
     lado: 'frente', // lado do bonequinho que aparece no cartão
     exercicios: [
-      { id: 'supino-reto', nome: 'Supino reto (barra)', ...composto },
+      { id: 'supino-reto', nome: 'Supino reto (barra)', ...composto, barra: true },
       { id: 'supino-inclinado', nome: 'Supino inclinado (halteres)', ...composto, incremento: 2 },
       { id: 'crucifixo-maquina', nome: 'Crucifixo (máquina)', ...isolado, incremento: 5 },
       { id: 'crossover', nome: 'Crossover (polia)', ...isolado, incremento: 2.5 },
@@ -41,7 +41,7 @@ export const grupos = [
     lado: 'costas',
     exercicios: [
       { id: 'puxada-frontal', nome: 'Puxada frontal', ...composto, incremento: 5 },
-      { id: 'remada-curvada', nome: 'Remada curvada (barra)', ...composto },
+      { id: 'remada-curvada', nome: 'Remada curvada (barra)', ...composto, barra: true },
       { id: 'remada-baixa', nome: 'Remada baixa (máquina)', ...composto, incremento: 5 },
       { id: 'pulldown-corda', nome: 'Pulldown com corda', ...isolado, incremento: 2.5 },
     ],
@@ -61,7 +61,7 @@ export const grupos = [
     nome: 'Bíceps',
     lado: 'frente',
     exercicios: [
-      { id: 'rosca-direta', nome: 'Rosca direta (barra)', ...isolado, repMin: 8, repMax: 12 },
+      { id: 'rosca-direta', nome: 'Rosca direta (barra)', ...isolado, repMin: 8, repMax: 12, barra: true },
       { id: 'rosca-alternada', nome: 'Rosca alternada', ...isolado, repMin: 8, repMax: 12 },
       { id: 'rosca-martelo', nome: 'Rosca martelo', ...isolado, repMin: 8, repMax: 12 },
     ],
@@ -81,11 +81,11 @@ export const grupos = [
     nome: 'Pernas',
     lado: 'pernas',
     exercicios: [
-      { id: 'agachamento', nome: 'Agachamento livre', ...composto, descanso: 150 },
+      { id: 'agachamento', nome: 'Agachamento livre', ...composto, descanso: 150, barra: true },
       { id: 'leg-press', nome: 'Leg press', ...composto, repMin: 8, repMax: 12, incremento: 10 },
       { id: 'extensora', nome: 'Cadeira extensora', ...isolado, incremento: 5 },
       { id: 'flexora', nome: 'Mesa flexora', ...isolado, incremento: 5 },
-      { id: 'stiff', nome: 'Stiff', ...composto, repMin: 8, repMax: 12 },
+      { id: 'stiff', nome: 'Stiff', ...composto, repMin: 8, repMax: 12, barra: true },
       { id: 'elevacao-pelvica', nome: 'Elevação pélvica', ...composto, repMin: 8, repMax: 12, incremento: 5 },
       { id: 'panturrilha', nome: 'Panturrilha em pé', ...isolado, repMin: 12, repMax: 20, incremento: 5, descanso: 60 },
     ],

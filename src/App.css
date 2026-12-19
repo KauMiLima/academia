@@ -1621,3 +1621,58 @@ div.aviso .link {
   color: var(--texto-suave);
   font-size: 0.9rem;
 }
+
+/* ---------- Calculadora de anilhas ---------- */
+.anilhas-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.desenho-barra {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.anilhas-titulo {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.anilhas-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anilhas-lista li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.anilha-cor {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.anilhas-config {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anilhas-config .dica {
+  margin: 4px 0 0;
+}
