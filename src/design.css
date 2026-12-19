@@ -1,0 +1,415 @@
+/* =========================================================
+   DESIGN — camada de acabamento por cima do App.css
+   1. Tokens (fonte, cantos, sombras)
+   2. Tipografia
+   3. Superfícies (fundo, cartões, botões)
+   4. Barra de abas
+   5. Animações
+   ========================================================= */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --fonte-titulo: 'Barlow Semi Condensed', system-ui, -apple-system, sans-serif;
+  --raio: 16px;
+  --raio-cartao: 22px;
+  --borda-suave: rgb(255 255 255 / 0.07);
+  --brilho-destaque: 0 8px 24px -8px rgb(198 244 50 / 0.45);
+  --altura-abas: 64px;
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- 2. Tipografia ---------- */
+h1,
+.topo h1,
+.exercicio-cabecalho h1,
+.nivel-numero,
+.xp-ganho,
+.descanso-tempo,
+.cronometro-tempo,
+.numero strong,
+.estatisticas strong,
+.grafico-leitura strong,
+.contador-campo input,
+.descanso-titulo {
+  font-family: var(--fonte-titulo);
+  letter-spacing: 0;
+}
+
+.topo-aba {
+  padding-top: 8px;
+}
+
+.topo-aba h1 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.topo-data {
+  color: var(--destaque);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.exercicio-cabecalho h1 {
+  font-size: 2.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+
+.cartao-titulo {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.secao-titulo {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+.numero strong {
+  font-size: 2.3rem;
+  font-weight: 800;
+}
+
+.nivel-numero {
+  font-size: 3rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.xp-ganho {
+  font-size: 3.4rem;
+  font-weight: 800;
+}
+
+.descanso-tempo {
+  font-size: 5.5rem;
+  font-weight: 800;
+}
+
+.cronometro-tempo {
+  font-size: 4.4rem;
+  font-weight: 800;
+}
+
+.contador-campo input {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+/* ---------- 3. Superfícies ---------- */
+body {
+  /* um brilho verde bem leve no topo dá profundidade ao fundo */
+  background:
+    radial-gradient(120% 50% at 50% -10%, rgb(198 244 50 / 0.07), transparent 60%) fixed,
+    var(--fundo);
+}
+
+.cartao,
+.numero,
+.grupo-cartao,
+.exercicio-item,
+.treino-salvo,
+.estatisticas div,
+.evolucao-lista li {
+  border-color: var(--borda-suave);
+}
+
+.cartao,
+.treino-salvo,
+.cartao-nivel {
+  border-radius: var(--raio-cartao);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%),
+    var(--superficie);
+}
+
+.cartao-nivel {
+  background:
+    radial-gradient(140% 120% at 0% 0%, rgb(198 244 50 / 0.14), transparent 55%),
+    var(--superficie);
+}
+
+.botao {
+  border-radius: var(--raio);
+  border-color: var(--borda-suave);
+  font-weight: 700;
+}
+
+.botao-principal {
+  box-shadow: var(--brilho-destaque);
+  letter-spacing: 0.01em;
+}
+
+.botao-principal:disabled {
+  box-shadow: none;
+}
+
+.chip {
+  border-color: var(--borda-suave);
+  font-weight: 600;
+}
+
+.chip-ativo {
+  box-shadow: var(--brilho-destaque);
+}
+
+.aviso {
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.contador-botao,
+.contador-campo input {
+  border-color: var(--borda-suave);
+}
+
+.descanso {
+  background: rgb(32 35 40 / 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.folha {
+  border-top: 1px solid var(--borda-suave);
+}
+
+.folha-fundo {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* ---------- 4. Barra de abas ---------- */
+.abas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px max(8px, calc((100vw - 560px) / 2)) calc(env(safe-area-inset-bottom) + 6px);
+  background: rgb(14 15 17 / 0.86);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-top: 1px solid var(--borda-suave);
+}
+
+.aba {
+  position: relative;
+  height: calc(var(--altura-abas) - 12px);
+  border: none;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--texto-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.aba .icone {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.25s var(--curva);
+}
+
+/* pílula verde atrás do ícone da aba ativa */
+.aba::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(198 244 50 / 0.14);
+  transform: scaleX(0.4);
+  opacity: 0;
+  transition:
+    transform 0.3s var(--curva),
+    opacity 0.2s;
+}
+
+.aba-ativa {
+  color: var(--destaque);
+}
+
+.aba-ativa::before {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.aba-ativa .icone {
+  transform: translateY(-1px);
+}
+
+/* abre espaço para a barra de abas */
+.com-abas .tela {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--altura-abas) + 110px);
+}
+
+.com-abas .rodape {
+  bottom: calc(env(safe-area-inset-bottom) + var(--altura-abas));
+  padding-bottom: 12px;
+}
+
+/* ---------- 5. Animações ---------- */
+
+/* Tela entrando: sobe um pouquinho e aparece; os blocos entram em sequência.
+   :where() deixa essa regra "fraca", então painéis com animação própria
+   (descanso, rodapé, painéis de baixo) continuam com a deles. */
+:where(.tela > *) {
+  animation: entrar 0.45s var(--curva) both;
+}
+
+:where(.tela > :nth-child(2)) {
+  animation-delay: 40ms;
+}
+:where(.tela > :nth-child(3)) {
+  animation-delay: 80ms;
+}
+:where(.tela > :nth-child(4)) {
+  animation-delay: 120ms;
+}
+:where(.tela > :nth-child(5)) {
+  animation-delay: 160ms;
+}
+:where(.tela > :nth-child(n + 6)) {
+  animation-delay: 200ms;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Resposta ao toque: tudo que é tocável "afunda" um pouco */
+button {
+  transition:
+    transform 0.12s var(--curva),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.aba:active {
+  transform: scale(0.92);
+}
+
+/* Barras de progresso enchem ao aparecer */
+.barra-xp-trilho span,
+.medidor-trilho span {
+  animation: encher 0.9s var(--curva) both;
+  animation-delay: 0.15s;
+}
+
+@keyframes encher {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Cartão escolhido dá um "pulinho" */
+.grupo-cartao-ativo,
+.exercicio-ativo {
+  animation: pulinho 0.3s var(--curva);
+}
+
+@keyframes pulinho {
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* Série registrada aparece com um "pop" */
+.series-feitas li:last-child .serie {
+  animation: pop 0.35s var(--curva);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Painéis que sobem de baixo */
+.folha {
+  animation: subir 0.32s var(--curva);
+}
+
+.folha-fundo {
+  animation: aparecer 0.2s ease-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Confete ao subir de nível */
+.cartao-xp {
+  position: relative;
+  overflow: visible;
+}
+
+.confete {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.confete span {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: explodir 1.3s var(--curva) var(--atraso) forwards;
+}
+
+@keyframes explodir {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--giro)) scale(1);
+  }
+}
+
+/* Quem prefere menos movimento (configuração do celular) não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

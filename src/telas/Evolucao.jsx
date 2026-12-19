@@ -20,7 +20,7 @@ import Icone from '../componentes/Icone'
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
-export default function Evolucao({ onVoltar }) {
+export default function Evolucao() {
   const historico = useMemo(lerHistorico, [])
   const meusExercicios = useMemo(lerMeusExercicios, [])
   const exercicios = useMemo(() => exerciciosComHistorico(historico), [historico])
@@ -32,12 +32,8 @@ export default function Evolucao({ onVoltar }) {
 
   return (
     <div className="tela">
-      <header className="topo">
-        <button className="link" onClick={onVoltar}>
-          <Icone nome="arrow-left" /> Voltar
-        </button>
-        <h1 className="topo-titulo">Evolução</h1>
-        <span />
+      <header className="topo topo-aba">
+        <h1>Evolução</h1>
       </header>
 
       {historico.length === 0 ? (

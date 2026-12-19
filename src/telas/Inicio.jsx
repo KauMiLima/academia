@@ -22,7 +22,7 @@ import NomeTreino from '../componentes/NomeTreino'
 import AjustesExercicio from '../componentes/AjustesExercicio'
 import Icone from '../componentes/Icone'
 
-export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) {
+export default function Inicio({ onComecar, onHistorico, onNivel }) {
   const [gruposEscolhidos, setGruposEscolhidos] = useState([])
   // Guardamos os ids na ordem em que você tocou: essa vira a ordem do treino
   const [escolhidos, setEscolhidos] = useState([])
@@ -145,15 +145,12 @@ export default function Inicio({ onComecar, onHistorico, onEvolucao, onNivel }) 
 
   return (
     <div className="tela">
-      <header className="topo">
-        <h1>Treino de hoje</h1>
-        <div className="topo-links">
-          <button className="link" onClick={onEvolucao}>
-            Evolução
-          </button>
-          <button className="link" onClick={onHistorico}>
-            Histórico
-          </button>
+      <header className="topo topo-aba">
+        <div>
+          <p className="topo-data">
+            {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
+          <h1>Treino de hoje</h1>
         </div>
       </header>
 

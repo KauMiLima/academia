@@ -7,7 +7,7 @@ import Icone from '../componentes/Icone'
 
 const SEMANA = 7 * 24 * 60 * 60 * 1000
 
-export default function Nivel({ onVoltar }) {
+export default function Nivel() {
   const historico = useMemo(lerHistorico, [])
   const meusExercicios = useMemo(lerMeusExercicios, [])
   const { total, sessoes } = useMemo(() => calcularXp(historico), [historico])
@@ -24,12 +24,8 @@ export default function Nivel({ onVoltar }) {
 
   return (
     <div className="tela">
-      <header className="topo">
-        <button className="link" onClick={onVoltar}>
-          <Icone nome="arrow-left" /> Voltar
-        </button>
-        <h1 className="topo-titulo">Meu nível</h1>
-        <span />
+      <header className="topo topo-aba">
+        <h1>Meu nível</h1>
       </header>
 
       <section className="cartao nivel-destaque">

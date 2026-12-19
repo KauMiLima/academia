@@ -1,4 +1,5 @@
 import './App.css'
+import './design.css'
 import { useEffect, useState } from 'react'
 import Inicio from './telas/Inicio'
 import Treino from './telas/Treino'
@@ -6,6 +7,7 @@ import Resumo from './telas/Resumo'
 import Historico from './telas/Historico'
 import Evolucao from './telas/Evolucao'
 import Nivel from './telas/Nivel'
+import BarraAbas, { ABAS } from './componentes/BarraAbas'
 import { gravarTreinoAtual, lerTreinoAtual, salvarSessao } from './armazenamento'
 import { proximoTreino } from './logica/progressao'
 import { prepararExercicio } from './logica/prepararExercicio'
@@ -15,6 +17,7 @@ export default function App() {
   const [treino, setTreino] = useState(lerTreinoAtual)
   const [tela, setTela] = useState(() => (lerTreinoAtual() ? 'treino' : 'inicio'))
   const [sessaoFinalizada, setSessaoFinalizada] = useState(null)
+  const [abasEscondidas, setAbasEscondidas] = useState(false) // ex.: editando um treino do histórico
 
   // Salva o treino em andamento a cada mudança
   useEffect(() => {
@@ -63,19 +66,34 @@ export default function App() {
   if (tela === 'resumo' && sessaoFinalizada) {
     return <Resumo sessao={sessaoFinalizada} onVoltar={() => setTela('inicio')} />
   }
-  if (tela === 'nivel') {
-    return <Nivel onVoltar={() => setTela('inicio')} />
-  }
-  if (tela === 'evolucao') {
-    return <Evolucao onVoltar={() => setTela('inicio')} />
-  }
-  if (tela === 'historico') {
-    return <Historico onVoltar={() => setTela('inicio')} />
-  }
-  return <Inicio
-      onComecar={comecar}
-      onHistorico={() => setTela('historico')}
-      onEvolucao={() => setTela('evolucao')}
-      onNivel={() => setTela('nivel')}
-    />
+
+  // Telas com a barra de abas embaixo
+  let pagina
+  if (tela === 'nivel') pagina = <Nivel />
+  else if (tela === 'evolucao') pagina = <Evolucao />
+  else if (tela === 'historico') pagina = <Historico onEditando={setAbasEscondidas} />
+  else
+    pagina = (
+      <Inicio
+        onComecar={comecar}
+        onHistorico={() => setTela('historico')}
+        onNivel={() => setTela('nivel')}
+      />
+    )
+
+  return (
+    <div className={abasEscondidas ? '' : 'com-abas'}>
+      {/* a key faz a animação de entrada rodar a cada troca de aba */}
+      <div key={tela}>{pagina}</div>
+      {!abasEscondidas && (
+        <BarraAbas
+          atual={ABAS.some((a) => a.id === tela) ? tela : 'inicio'}
+          onTrocar={(aba) => {
+            setTela(aba)
+            window.scrollTo(0, 0)
+          }}
+        />
+      )}
+    </div>
+  )
 }

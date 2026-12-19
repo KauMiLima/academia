@@ -2,6 +2,12 @@ import { formatarDataLonga, resumirSeries } from '../formatar'
 import { lerHistorico, lerMeusExercicios } from '../armazenamento'
 import { calcularXp, conquistas, nivelDoXp } from '../logica/gamificacao'
 import BarraXp from '../componentes/BarraXp'
+import Confete from '../componentes/Confete'
+import { useContagem } from '../hooks/useContagem'
+
+function NumeroSubindo({ valor }) {
+  return useContagem(valor)
+}
 import Icone from '../componentes/Icone'
 
 // Compara o antes e o depois deste treino
@@ -51,13 +57,18 @@ export default function Resumo({ sessao, onVoltar }) {
       {g && (
         <section className={`cartao cartao-xp ${g.depois.nivel > g.antes.nivel ? 'subiu-nivel' : ''}`}>
           {g.depois.nivel > g.antes.nivel && (
-            <p className="subiu-nivel-texto">
-              <Icone nome={g.depois.rank.icone} style={{ color: g.depois.rank.cor }} /> Subiu para o nível{' '}
-              {g.depois.nivel}!
-              {g.depois.rank.nome !== g.antes.rank.nome && ` Agora você é ${g.depois.rank.nome}!`}
-            </p>
+            <>
+              <Confete />
+              <p className="subiu-nivel-texto">
+                <Icone nome={g.depois.rank.icone} style={{ color: g.depois.rank.cor }} /> Subiu para o nível{' '}
+                {g.depois.nivel}!
+                {g.depois.rank.nome !== g.antes.rank.nome && ` Agora você é ${g.depois.rank.nome}!`}
+              </p>
+            </>
           )}
-          <p className="xp-ganho">+{g.deste.xp} XP</p>
+          <p className="xp-ganho">
+            +<NumeroSubindo valor={g.deste.xp} /> XP
+          </p>
           <ul className="xp-motivos">
             {g.deste.motivos.map((m) => (
               <li key={m.texto}>

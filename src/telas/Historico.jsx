@@ -3,9 +3,9 @@ import { lerHistorico } from '../armazenamento'
 import { formatarDataLonga, resumirSeries } from '../formatar'
 import Backup from '../componentes/Backup'
 import EditarTreino from './EditarTreino'
-import Icone from '../componentes/Icone'
 
-export default function Historico({ onVoltar }) {
+// onEditando: avisa o App para esconder as abas enquanto edita um treino
+export default function Historico({ onEditando = () => {} }) {
   const [sessoes, setSessoes] = useState(lerHistorico)
   const [editando, setEditando] = useState(null) // treino sendo corrigido
 
@@ -16,6 +16,7 @@ export default function Historico({ onVoltar }) {
         onFechar={(salvou) => {
           if (salvou) setSessoes(lerHistorico())
           setEditando(null)
+          onEditando(false)
         }}
       />
     )
@@ -23,12 +24,8 @@ export default function Historico({ onVoltar }) {
 
   return (
     <div className="tela">
-      <header className="topo">
-        <button className="link" onClick={onVoltar}>
-          <Icone nome="arrow-left" /> Voltar
-        </button>
-        <h1 className="topo-titulo">Histórico</h1>
-        <span />
+      <header className="topo topo-aba">
+        <h1>Histórico</h1>
       </header>
 
       <Backup onRestaurado={() => setSessoes(lerHistorico())} />
@@ -39,7 +36,13 @@ export default function Historico({ onVoltar }) {
         <section key={sessao.data} className="cartao">
           <div className="editar-cabecalho">
             <p className="cartao-titulo">{formatarDataLonga(sessao.data)}</p>
-            <button className="link link-forte" onClick={() => setEditando(sessao)}>
+            <button
+              className="link link-forte"
+              onClick={() => {
+                setEditando(sessao)
+                onEditando(true)
+              }}
+            >
               Editar
             </button>
           </div>
