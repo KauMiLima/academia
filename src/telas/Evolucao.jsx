@@ -4,6 +4,7 @@ import { grupos } from '../dados/exercicios'
 import {
   evolucaoExercicio,
   exerciciosComHistorico,
+  grupoDoExercicio,
   recordesRecentes,
   resumoGeral,
   seriesPorGrupo,
@@ -13,6 +14,7 @@ import { formatarData, intensidade, kg, resumirSeries } from '../formatar'
 import Corpo from '../componentes/Corpo'
 import GraficoLinha from '../componentes/graficos/GraficoLinha'
 import GraficoBarras from '../componentes/graficos/GraficoBarras'
+import MiniLinha from '../componentes/graficos/MiniLinha'
 import Icone from '../componentes/Icone'
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
@@ -21,7 +23,11 @@ export default function Evolucao({ onVoltar }) {
   const historico = useMemo(lerHistorico, [])
   const meusExercicios = useMemo(lerMeusExercicios, [])
   const exercicios = useMemo(() => exerciciosComHistorico(historico), [historico])
-  const [exercicioId, setExercicioId] = useState(exercicios[0]?.id)
+  // Começa no grupo do exercício feito por último, com ele aberto
+  const [grupoId, setGrupoId] = useState(() =>
+    exercicios[0] ? grupoDoExercicio(exercicios[0].id, lerMeusExercicios()) ?? 'outros' : null,
+  )
+  const [exercicioId, setExercicioId] = useState(exercicios[0]?.id ?? null)
 
   return (
     <div className="tela">
@@ -39,11 +45,17 @@ export default function Evolucao({ onVoltar }) {
         <>
           <Numeros historico={historico} />
           <Frequencia historico={historico} />
-          <PorExercicio
+          <PorGrupo
             historico={historico}
             exercicios={exercicios}
+            meusExercicios={meusExercicios}
+            grupoId={grupoId}
+            onTrocarGrupo={(g) => {
+              setGrupoId(g)
+              setExercicioId(null)
+            }}
             exercicioId={exercicioId}
-            onTrocar={setExercicioId}
+            onTrocarExercicio={setExercicioId}
           />
           <Musculos historico={historico} meusExercicios={meusExercicios} />
           <Recordes historico={historico} />
@@ -96,11 +108,9 @@ function Frequencia({ historico }) {
   )
 }
 
-// ---------- 3. Evolução de um exercício ----------
-function PorExercicio({ historico, exercicios, exercicioId, onTrocar }) {
-  const pontos = evolucaoExercicio(historico, exercicioId)
-  if (pontos.length === 0) return null
-
+// ---------- 3. Evolução por grupo muscular ----------
+// Resumo de um exercício: de quanto para quanto foi, e o jeito de escrever o valor
+function resumoDoExercicio(pontos) {
   const cardio = pontos[0].cardio
   const primeira = pontos[0].series[0]
   const formatar = (v) => (cardio ? intensidade(v, primeira.intensidadeNome, primeira.unidade) : kg(v))
@@ -108,41 +118,78 @@ function PorExercicio({ historico, exercicios, exercicioId, onTrocar }) {
   const atual = pontos[pontos.length - 1].valor
   const diferenca = Math.round((atual - inicio) * 10) / 10
   const porcento = inicio > 0 ? Math.round((diferenca / inicio) * 100) : 0
+  return { cardio, formatar, inicio, atual, diferenca, porcento }
+}
+
+function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrupo, exercicioId, onTrocarExercicio }) {
+  // Separa os exercícios com histórico pelo grupo muscular
+  const porGrupo = {}
+  for (const e of exercicios) {
+    const g = grupoDoExercicio(e.id, meusExercicios) ?? 'outros'
+    ;(porGrupo[g] ??= []).push(e)
+  }
+  const gruposComDados = [...grupos, { id: 'outros', nome: 'Outros' }].filter((g) => porGrupo[g.id])
+  const atual = porGrupo[grupoId] ? grupoId : gruposComDados[0]?.id
+  const lista = porGrupo[atual] ?? []
 
   return (
     <section className="cartao">
-      <p className="cartao-titulo">Evolução por exercício</p>
-      <select className="campo-texto seletor" value={exercicioId} onChange={(e) => onTrocar(e.target.value)}>
-        {exercicios.map((e) => (
-          <option key={e.id} value={e.id}>
-            {e.nome} ({plural(e.sessoes, 'treino', 'treinos')})
-          </option>
+      <p className="cartao-titulo">Evolução por grupo muscular</p>
+      <div className="chips">
+        {gruposComDados.map((g) => (
+          <button
+            key={g.id}
+            className={`chip ${g.id === atual ? 'chip-ativo' : ''}`}
+            onClick={() => onTrocarGrupo(g.id)}
+          >
+            {g.nome} <span className="chip-contagem">{porGrupo[g.id].length}</span>
+          </button>
         ))}
-      </select>
+      </div>
 
-      {pontos.length > 1 ? (
-        <p className="exercicio-detalhe">
-          {cardio ? 'Intensidade' : 'Maior carga'}: de <strong>{formatar(inicio)}</strong> para{' '}
-          <strong>{formatar(atual)}</strong>
-          {diferenca !== 0 && (
-            <span className={diferenca > 0 ? 'subiu' : 'desceu'}>
-              {' '}
-              ({diferenca > 0 ? '+' : ''}
-              {porcento}%)
-            </span>
-          )}
-        </p>
-      ) : (
-        <p className="exercicio-detalhe">Faça mais um treino desse exercício para ver a linha de evolução.</p>
-      )}
+      <ul className="evolucao-lista">
+        {lista.map((e) => {
+          const pontos = evolucaoExercicio(historico, e.id)
+          if (pontos.length === 0) return null
+          const r = resumoDoExercicio(pontos)
+          const aberto = e.id === exercicioId
+          return (
+            <li key={e.id} className={aberto ? 'evolucao-aberta' : ''}>
+              <button className="evolucao-item" onClick={() => onTrocarExercicio(aberto ? null : e.id)} aria-expanded={aberto}>
+                <span className="exercicio-info">
+                  <span className="exercicio-nome">{e.nome}</span>
+                  <span className="exercicio-detalhe">
+                    {pontos.length > 1 ? `${r.formatar(r.inicio)} → ${r.formatar(r.atual)}` : r.formatar(r.atual)} ·{' '}
+                    {plural(e.sessoes, 'treino', 'treinos')}
+                  </span>
+                </span>
+                <MiniLinha valores={pontos.map((p) => p.valor)} />
+                <span className={`variacao ${r.diferenca > 0 ? 'subiu' : r.diferenca < 0 ? 'desceu' : ''}`}>
+                  {pontos.length < 2 ? '—' : `${r.diferenca > 0 ? '+' : ''}${r.porcento}%`}
+                </span>
+              </button>
 
-      <GraficoLinha
-        key={exercicioId}
-        pontos={pontos}
-        formatarValor={formatar}
-        descrever={(p) => resumirSeries(p.series)}
-      />
-      <p className="dica">{cardio ? 'Maior intensidade de cada treino.' : 'Maior peso usado em cada treino.'}</p>
+              {aberto && (
+                <div className="evolucao-detalhe">
+                  {pontos.length < 2 && (
+                    <p className="exercicio-detalhe">Faça mais um treino desse exercício para ver a linha de evolução.</p>
+                  )}
+                  <GraficoLinha
+                    key={e.id}
+                    pontos={pontos}
+                    formatarValor={r.formatar}
+                    descrever={(p) => resumirSeries(p.series)}
+                  />
+                  <p className="dica">
+                    {r.cardio ? 'Maior intensidade de cada treino.' : 'Maior peso usado em cada treino.'} Toque no gráfico
+                    para ver cada dia.
+                  </p>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }
