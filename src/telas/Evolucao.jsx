@@ -12,6 +12,7 @@ import {
 } from '../logica/estatisticas'
 import { formatarData, intensidade, kg, resumirSeries } from '../formatar'
 import Corpo from '../componentes/Corpo'
+import IconeCardio from '../componentes/IconeCardio'
 import GraficoLinha from '../componentes/graficos/GraficoLinha'
 import GraficoBarras from '../componentes/graficos/GraficoBarras'
 import MiniLinha from '../componentes/graficos/MiniLinha'
@@ -52,7 +53,7 @@ export default function Evolucao({ onVoltar }) {
             grupoId={grupoId}
             onTrocarGrupo={(g) => {
               setGrupoId(g)
-              setExercicioId(null)
+              setExercicioId(undefined) // undefined = abre o primeiro exercício do grupo
             }}
             exercicioId={exercicioId}
             onTrocarExercicio={setExercicioId}
@@ -128,34 +129,73 @@ function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrup
     const g = grupoDoExercicio(e.id, meusExercicios) ?? 'outros'
     ;(porGrupo[g] ??= []).push(e)
   }
-  const gruposComDados = [...grupos, { id: 'outros', nome: 'Outros' }].filter((g) => porGrupo[g.id])
-  const atual = porGrupo[grupoId] ? grupoId : gruposComDados[0]?.id
+  const todos = [...grupos, { id: 'outros', nome: 'Outros' }]
+  const atual = grupoId ?? todos.find((g) => porGrupo[g.id])?.id
   const lista = porGrupo[atual] ?? []
+  const nomeAtual = todos.find((g) => g.id === atual)?.nome
+  const aberto = exercicioId === undefined ? lista[0]?.id : exercicioId
+
+  // Músculos com treino ficam num verde mais apagado; o escolhido, verde forte
+  const verdeApagado = 'color-mix(in srgb, var(--destaque) 40%, #3a3f46)'
+  const niveis = Object.fromEntries(
+    Object.keys(porGrupo)
+      .filter((g) => g !== atual)
+      .map((g) => [g, 0.2]),
+  )
 
   return (
     <section className="cartao">
       <p className="cartao-titulo">Evolução por grupo muscular</p>
-      <div className="chips">
-        {gruposComDados.map((g) => (
-          <button
-            key={g.id}
-            className={`chip ${g.id === atual ? 'chip-ativo' : ''}`}
-            onClick={() => onTrocarGrupo(g.id)}
-          >
-            {g.nome} <span className="chip-contagem">{porGrupo[g.id].length}</span>
-          </button>
-        ))}
+
+      <div className="mapa-musculos">
+        <Corpo
+          destaque={[atual]}
+          niveis={niveis}
+          onEscolher={onTrocarGrupo}
+          className="mapa-corpo"
+          titulo="Toque num músculo para ver a evolução dele"
+        />
+        <button
+          className={`mapa-cardio ${atual === 'cardio' ? 'mapa-cardio-ativo' : ''}`}
+          onClick={() => onTrocarGrupo('cardio')}
+          aria-pressed={atual === 'cardio'}
+        >
+          <IconeCardio
+            ativo={atual === 'cardio'}
+            estiloCoracao={atual !== 'cardio' && porGrupo.cardio ? { fill: verdeApagado } : undefined}
+          />
+          <span>Cardio</span>
+        </button>
       </div>
+
+      <div className="mapa-legenda">
+        <p>
+          <strong>{nomeAtual}</strong>
+          {lista.length > 0 && <span> · {plural(lista.length, 'exercício', 'exercícios')}</span>}
+        </p>
+        {porGrupo.outros && (
+          <button className={`chip ${atual === 'outros' ? 'chip-ativo' : ''}`} onClick={() => onTrocarGrupo('outros')}>
+            Outros
+          </button>
+        )}
+      </div>
+      <p className="dica">Toque num músculo do desenho para trocar. Verde apagado = já tem treino.</p>
+
+      {lista.length === 0 && <p className="exercicio-detalhe">Você ainda não tem treinos de {nomeAtual?.toLowerCase()}.</p>}
 
       <ul className="evolucao-lista">
         {lista.map((e) => {
           const pontos = evolucaoExercicio(historico, e.id)
           if (pontos.length === 0) return null
           const r = resumoDoExercicio(pontos)
-          const aberto = e.id === exercicioId
+          const estaAberto = e.id === aberto
           return (
-            <li key={e.id} className={aberto ? 'evolucao-aberta' : ''}>
-              <button className="evolucao-item" onClick={() => onTrocarExercicio(aberto ? null : e.id)} aria-expanded={aberto}>
+            <li key={e.id} className={estaAberto ? 'evolucao-aberta' : ''}>
+              <button
+                className="evolucao-item"
+                onClick={() => onTrocarExercicio(estaAberto ? null : e.id)}
+                aria-expanded={estaAberto}
+              >
                 <span className="exercicio-info">
                   <span className="exercicio-nome">{e.nome}</span>
                   <span className="exercicio-detalhe">
@@ -169,7 +209,7 @@ function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrup
                 </span>
               </button>
 
-              {aberto && (
+              {estaAberto && (
                 <div className="evolucao-detalhe">
                   {pontos.length < 2 && (
                     <p className="exercicio-detalhe">Faça mais um treino desse exercício para ver a linha de evolução.</p>

@@ -70,7 +70,8 @@ const recortes = {
 
 // niveis (opcional): { peito: 0.8, costas: 0.3, ... } de 0 a 1.
 // Quanto maior, mais forte o verde (vira um "mapa de calor" dos músculos).
-export default function Corpo({ destaque = [], niveis, lado = 'inteiro', className = '', titulo }) {
+// onEscolher (opcional): deixa os músculos tocáveis; recebe o grupo tocado.
+export default function Corpo({ destaque = [], niveis, lado = 'inteiro', className = '', titulo, onEscolher }) {
   const id = 'corpo' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [x, y, largura, altura] = recortes[lado].split(' ')
 
@@ -94,7 +95,16 @@ export default function Corpo({ destaque = [], niveis, lado = 'inteiro', classNa
             grupo && nivel > 0
               ? { fill: `color-mix(in srgb, var(--destaque) ${Math.round(25 + 75 * nivel)}%, #3a3f46)` }
               : undefined
-          return <Tipo key={i} {...atributos} className={classe} style={estilo} />
+          const tocavel = grupo && onEscolher
+          return (
+            <Tipo
+              key={i}
+              {...atributos}
+              className={tocavel ? `${classe} corpo-tocavel` : classe}
+              style={estilo}
+              onClick={tocavel ? () => onEscolher(grupo) : undefined}
+            />
+          )
         })}
       </g>
     </svg>
