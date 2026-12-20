@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { tocarAlarme } from '../alarme'
+import { agendarAlarme, cancelarAlarme } from '../notificacoes'
 
 // Timer de descanso.
 // Em vez de contar segundo a segundo, guardamos o horário em que o descanso
@@ -24,6 +25,8 @@ export function useDescanso() {
     if (fimEm && restante === 0) {
       setFimEm(null)
       setTocando(true)
+      // App aberto na hora: toca aqui e cancela a notificação do servidor
+      if (document.visibilityState === 'visible') cancelarAlarme()
     }
   }, [fimEm, restante])
 
@@ -45,14 +48,18 @@ export function useDescanso() {
     setAgora(agoraMesmo)
     setTotal(segundos)
     setFimEm(agoraMesmo + segundos * 1000)
+    agendarAlarme(agoraMesmo + segundos * 1000) // para tocar mesmo com a tela bloqueada
   }
 
   function somar(segundos) {
-    setFimEm((fim) => (fim ? fim + segundos * 1000 : fim))
+    if (!fimEm) return
+    setFimEm(fimEm + segundos * 1000)
     setTotal((t) => t + segundos)
+    agendarAlarme(fimEm + segundos * 1000) // reagenda com o horário novo
   }
 
   function parar() {
+    if (fimEm) cancelarAlarme()
     setFimEm(null)
     setTocando(false)
   }

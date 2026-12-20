@@ -1,0 +1,17 @@
+# Servidor do alarme com a tela bloqueada (Cloudflare Workers)
+name = "academia-alarme"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+VAPID_PUBLICA = "BEGdO3xskvsVYlp8Vtn7qudSrSU8Ivuty3P6aoFyyEU1ABtAh_GJrPULNXemi41nFYK8sDjR7LDn8o_rQzpzWcM"
+VAPID_CONTATO = "mailto:freekaua@gmail.com"
+# A chave PRIVADA não fica aqui: ela vai como segredo (veja o README.md desta pasta)
+
+[[durable_objects.bindings]]
+name = "ALARMES"
+class_name = "Alarme"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Alarme"]

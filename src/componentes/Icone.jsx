@@ -77,6 +77,7 @@ const caminhos = {
   layers: <path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5" />,
   zap: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
   flag: <path d="M5 21V4M5 4h12l-2.5 4L17 12H5" />,
+  bell: <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />,
   sliders: (
     <>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />

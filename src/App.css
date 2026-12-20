@@ -1676,3 +1676,14 @@ div.aviso .link {
 .anilhas-config .dica {
   margin: 4px 0 0;
 }
+
+/* ---------- Alarme com a tela bloqueada ---------- */
+.descanso .link {
+  padding: 4px 0;
+}
+
+.descanso-dica {
+  text-align: center;
+  margin: 0;
+  max-width: 420px;
+}

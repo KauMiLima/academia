@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { formatarTempo } from '../formatar'
+import Icone from './Icone'
+import { ativarPush, agendarAlarme, pushAtivo, suportaPush } from '../notificacoes'
 
 // Painel do descanso que aparece embaixo da tela
 export default function Descanso({ descanso }) {
@@ -15,6 +18,23 @@ export default function Descanso({ descanso }) {
   }
 
   if (!descanso.ativo) return null
+
+  return <PainelDescanso descanso={descanso} />
+}
+
+function PainelDescanso({ descanso }) {
+  const [push, setPush] = useState(pushAtivo)
+  const [erro, setErro] = useState('')
+
+  async function ativar() {
+    try {
+      await ativarPush()
+      setPush(true)
+      agendarAlarme(Date.now() + descanso.restante * 1000) // já vale para este descanso
+    } catch (e) {
+      setErro(e.message || 'Não deu para ativar as notificações.')
+    }
+  }
 
   const progresso = descanso.total ? 1 - descanso.restante / descanso.total : 0
 
@@ -33,6 +53,23 @@ export default function Descanso({ descanso }) {
           Pular
         </button>
       </div>
+
+      {suportaPush() && !push && (
+        <button className="link link-forte" onClick={ativar}>
+          <Icone nome="bell" /> Tocar também com a tela bloqueada
+        </button>
+      )}
+      {push && <p className="dica descanso-dica">Pode bloquear a tela: o alarme chega por notificação.</p>}
+      {!suportaPush() && iphoneNoNavegador() && (
+        <p className="dica descanso-dica">
+          Para o alarme tocar com a tela bloqueada, adicione o app à tela inicial (Compartilhar → Adicionar à Tela de
+          Início).
+        </p>
+      )}
+      {erro && <p className="aviso aviso-manter">{erro}</p>}
     </div>
   )
 }
+
+// iPhone com o app aberto no Safari (e não pelo ícone da tela inicial)
+const iphoneNoNavegador = () => /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone

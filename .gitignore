@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Servidor do alarme: chave privada e arquivos locais do wrangler
+worker/.vapid-privada.json
+worker/.wrangler
+worker/.dev.vars
