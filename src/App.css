@@ -1687,3 +1687,53 @@ div.aviso .link {
   margin: 0;
   max-width: 420px;
 }
+
+/* ---------- Som do alarme ---------- */
+.sons {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.som {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-suave, var(--borda));
+  background: var(--fundo);
+  text-align: left;
+}
+
+.som-ativo {
+  border-color: var(--destaque);
+}
+
+.som-ativo .desafio-check {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--destaque-texto);
+}
+
+.som-nome {
+  flex: 1;
+  font-weight: 600;
+}
+
+.som-ouvir {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.som-ouvir .icone {
+  width: 12px;
+  height: 12px;
+}

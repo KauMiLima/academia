@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { lerHistorico } from '../armazenamento'
 import { formatarDataLonga, resumirSeries } from '../formatar'
 import Backup from '../componentes/Backup'
+import EscolherSom from '../componentes/EscolherSom'
 import EditarTreino from './EditarTreino'
 
 // onEditando: avisa o App para esconder as abas enquanto edita um treino
@@ -29,6 +30,7 @@ export default function Historico({ onEditando = () => {} }) {
       </header>
 
       <Backup onRestaurado={() => setSessoes(lerHistorico())} />
+      <EscolherSom />
 
       {sessoes.length === 0 && <p className="dica">Nenhum treino salvo ainda.</p>}
 

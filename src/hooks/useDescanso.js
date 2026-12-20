@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { tocarAlarme } from '../alarme'
+import { intervaloAlarme, pararAlarme, tocarAlarme } from '../alarme'
 import { agendarAlarme, cancelarAlarme } from '../notificacoes'
 
 // Timer de descanso.
@@ -34,11 +34,12 @@ export function useDescanso() {
   useEffect(() => {
     if (!tocando) return
     tocarAlarme()
-    const repetir = setInterval(tocarAlarme, 1500)
+    const repetir = setInterval(() => tocarAlarme(), intervaloAlarme())
     const desligar = setTimeout(() => setTocando(false), 30000)
     return () => {
       clearInterval(repetir)
       clearTimeout(desligar)
+      pararAlarme() // tira da Central de Controle e devolve o som da sua música
     }
   }, [tocando])
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Contador from './Contador'
 import LerFotoCardio from './LerFotoCardio'
 import { useCronometro } from '../hooks/useCronometro'
-import { prepararAudio, tocarAlarme } from '../alarme'
+import { intervaloAlarme, pararAlarme, prepararAudio, tocarAlarme } from '../alarme'
 import { formatarTempo, intensidade as textoIntensidade } from '../formatar'
 import Icone from './Icone'
 
@@ -23,11 +23,13 @@ export default function FormularioCardio({ ex, onRegistrar }) {
     if (!bateuMeta || avisou.current) return
     avisou.current = true
     tocarAlarme()
-    const a = setTimeout(tocarAlarme, 1500)
-    const b = setTimeout(tocarAlarme, 3000)
+    const a = setTimeout(() => tocarAlarme(), intervaloAlarme())
+    const b = setTimeout(() => tocarAlarme(), intervaloAlarme() * 2)
+    const fim = setTimeout(pararAlarme, intervaloAlarme() * 3)
     return () => {
       clearTimeout(a)
       clearTimeout(b)
+      clearTimeout(fim)
     }
   }, [bateuMeta])
 
