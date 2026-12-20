@@ -1737,3 +1737,45 @@ div.aviso .link {
   width: 12px;
   height: 12px;
 }
+
+/* ---------- Conta / nuvem ---------- */
+.conta-botao {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+}
+
+.conta-usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.conta-foto {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.conta-inicial {
+  display: grid;
+  place-items: center;
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.conta-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.conta-status-erro {
+  color: var(--manter);
+}

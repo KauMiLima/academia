@@ -1,18 +1,24 @@
-// Servidor do alarme da academia (Cloudflare Worker).
+// Servidor da academia (Cloudflare Worker): alarme do descanso e login com sincronização.
 // O app avisa "o descanso acaba às X"; na hora X o servidor manda uma notificação push
 // pro celular, que toca mesmo com a tela bloqueada.
 //
 // Rotas:
 //   POST /agendar   { id, quando, inscricao, titulo, corpo }
 //   POST /cancelar  { id }
-// Cada celular (id) tem seu próprio "Durable Object", que guarda um alarme agendado.
+//   POST /login     { credencial }             -> { token, usuario }   (login com o Google)
+//   GET  /dados     (Authorization: Bearer)    -> { dados, atualizadoEm }
+//   PUT  /dados     { dados }                  -> { atualizadoEm }
+// Cada celular (id) tem seu próprio "Durable Object" de alarme; cada pessoa, um de "Conta".
 
 import { enviarPush } from './webpush.js'
+import { Conta, conferirTokenGoogle, criarSessao, lerSessao } from './conta.js'
+
+export { Conta }
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
 const responder = (dados, status = 200) =>
@@ -22,6 +28,8 @@ export default {
   async fetch(requisicao, env) {
     if (requisicao.method === 'OPTIONS') return new Response(null, { headers: CORS })
     const { pathname } = new URL(requisicao.url)
+    if (pathname === '/login' && requisicao.method === 'POST') return rotaLogin(requisicao, env)
+    if (pathname === '/dados' && ['GET', 'PUT'].includes(requisicao.method)) return rotaDados(requisicao, env)
     if (requisicao.method !== 'POST' || !['/agendar', '/cancelar'].includes(pathname)) {
       return responder({ erro: 'rota não encontrada' }, 404)
     }
@@ -39,6 +47,33 @@ export default {
     const alarme = env.ALARMES.get(env.ALARMES.idFromName(dados.id))
     return alarme.fetch(new Request(`https://alarme${pathname}`, { method: 'POST', body: JSON.stringify(dados) }))
   },
+}
+
+// ---------- Login ----------
+async function rotaLogin(requisicao, env) {
+  try {
+    const { credencial } = await requisicao.json()
+    const usuario = await conferirTokenGoogle(credencial, env.GOOGLE_CLIENT_ID)
+    const conta = env.CONTAS.get(env.CONTAS.idFromName(usuario.id))
+    await conta.fetch(new Request('https://conta/perfil', { method: 'POST', body: JSON.stringify(usuario) }))
+    return responder({ token: await criarSessao(usuario, env.SESSAO_SEGREDO), usuario })
+  } catch (erro) {
+    return responder({ erro: `Login recusado: ${erro.message}` }, 401)
+  }
+}
+
+// ---------- Dados na nuvem (só com login) ----------
+async function rotaDados(requisicao, env) {
+  const usuario = await lerSessao(requisicao.headers.get('Authorization'), env.SESSAO_SEGREDO)
+  if (!usuario) return responder({ erro: 'faça login de novo' }, 401)
+  const conta = env.CONTAS.get(env.CONTAS.idFromName(usuario))
+  const resposta = await conta.fetch(
+    new Request('https://conta/dados', {
+      method: requisicao.method,
+      body: requisicao.method === 'PUT' ? await requisicao.text() : undefined,
+    }),
+  )
+  return new Response(resposta.body, { status: resposta.status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 }
 
 export class Alarme {

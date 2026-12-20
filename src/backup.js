@@ -12,6 +12,7 @@ const CHAVES = {
 
 function gravar(chave, valor) {
   localStorage.setItem(chave, JSON.stringify(valor))
+  window.dispatchEvent(new CustomEvent('academia:mudou', { detail: chave }))
 }
 
 export function ultimoBackup() {

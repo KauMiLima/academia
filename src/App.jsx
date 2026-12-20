@@ -18,6 +18,13 @@ export default function App() {
   const [tela, setTela] = useState(() => (lerTreinoAtual() ? 'treino' : 'inicio'))
   const [sessaoFinalizada, setSessaoFinalizada] = useState(null)
   const [abasEscondidas, setAbasEscondidas] = useState(false) // ex.: editando um treino do histórico
+  const [versaoDados, setVersaoDados] = useState(0) // muda quando chegam dados da nuvem
+
+  useEffect(() => {
+    const recarregar = () => setVersaoDados((v) => v + 1)
+    window.addEventListener('academia:dados-atualizados', recarregar)
+    return () => window.removeEventListener('academia:dados-atualizados', recarregar)
+  }, [])
 
   // Salva o treino em andamento a cada mudança
   useEffect(() => {
@@ -84,7 +91,7 @@ export default function App() {
   return (
     <div className={abasEscondidas ? '' : 'com-abas'}>
       {/* a key faz a animação de entrada rodar a cada troca de aba */}
-      <div key={tela}>{pagina}</div>
+      <div key={`${tela}-${versaoDados}`}>{pagina}</div>
       {!abasEscondidas && (
         <BarraAbas
           atual={ABAS.some((a) => a.id === tela) ? tela : 'inicio'}

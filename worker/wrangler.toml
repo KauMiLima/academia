@@ -1,4 +1,4 @@
-# Servidor do alarme com a tela bloqueada (Cloudflare Workers)
+# Servidor da academia (Cloudflare Workers): alarme com a tela bloqueada + login e sincronização
 name = "academia-alarme"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -6,12 +6,22 @@ compatibility_date = "2026-12-01"
 [vars]
 VAPID_PUBLICA = "BEGdO3xskvsVYlp8Vtn7qudSrSU8Ivuty3P6aoFyyEU1ABtAh_GJrPULNXemi41nFYK8sDjR7LDn8o_rQzpzWcM"
 VAPID_CONTATO = "mailto:freekaua@gmail.com"
-# A chave PRIVADA não fica aqui: ela vai como segredo (veja o README.md desta pasta)
+# ID do cliente OAuth do Google (o mesmo de src/config.js do app)
+GOOGLE_CLIENT_ID = "COLE_AQUI_O_ID_DO_CLIENTE.apps.googleusercontent.com"
+# As chaves secretas (VAPID_PRIVADA e SESSAO_SEGREDO) não ficam aqui: vão como segredo (veja o README.md)
 
 [[durable_objects.bindings]]
 name = "ALARMES"
 class_name = "Alarme"
 
+[[durable_objects.bindings]]
+name = "CONTAS"
+class_name = "Conta"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Alarme"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Conta"]

@@ -15,6 +15,8 @@ function gravar(chave, valor) {
   try {
     if (valor === null) localStorage.removeItem(chave)
     else localStorage.setItem(chave, JSON.stringify(valor))
+    // avisa quem quiser saber (ex.: a sincronização com a nuvem)
+    window.dispatchEvent(new CustomEvent('academia:mudou', { detail: chave }))
   } catch {
     // sem espaço ou modo privado: segue sem salvar
   }
