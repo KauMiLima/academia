@@ -2048,18 +2048,58 @@ div.aviso .link {
   place-items: center;
 }
 
-.descanso-compacto {
-  flex-direction: row;
+/* O painel desce junto com a rolagem (--p: 0 aberto → 1 barrinha) */
+.descanso-deslizante {
+  --p: 0;
+  --desce: 0px;
+  transform: translateY(calc(var(--p) * var(--desce)));
+  will-change: transform;
+}
+
+.descanso-cheio {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: calc(1 - var(--p) * 1.6);
+  transform: scale(calc(1 - var(--p) * 0.12));
+  transform-origin: top center;
+}
+
+.descanso-linha {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
   align-items: center;
   gap: 8px;
   padding: 14px 14px calc(env(safe-area-inset-bottom) + 12px);
-  border-radius: 20px 20px 0 0;
+  opacity: calc(var(--p) * 1.6 - 0.6);
+  pointer-events: none;
 }
 
-.descanso-compacto .botao {
+.esta-compacto .descanso-linha {
+  pointer-events: auto;
+}
+
+.esta-compacto .descanso-cheio {
+  pointer-events: none;
+}
+
+[data-animando='sim'],
+[data-animando='sim'] .descanso-cheio,
+[data-animando='sim'] .descanso-linha {
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.32s ease;
+}
+
+.descanso-linha .botao {
   width: auto;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   flex: none;
 }
 
@@ -2148,4 +2188,8 @@ div.aviso .link {
 .interruptor small {
   color: var(--texto-suave);
   font-size: 0.85rem;
+}
+
+.descanso-compacto-tempo strong {
+  flex: none;
 }
