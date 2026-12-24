@@ -23,10 +23,14 @@ export const faixaCardio = {
 // Faixa usada nos exercícios que você digita (dá pra mudar aqui)
 export const faixaPadrao = { series: 3, repMin: 8, repMax: 12, incremento: 2.5, descanso: 90, aquecimento: 1 }
 
+// Cada grupo tem uma cor própria (usada nos gráficos e no mapa do corpo).
+// Escolhidas para ficarem bem diferentes entre músculos vizinhos no desenho,
+// inclusive para quem tem daltonismo.
 export const grupos = [
   {
     id: 'peito',
     nome: 'Peito',
+    cor: '#d28e05',
     lado: 'frente', // lado do bonequinho que aparece no cartão
     exercicios: [
       { id: 'supino-reto', nome: 'Supino reto (barra)', ...composto, barra: true },
@@ -38,6 +42,7 @@ export const grupos = [
   {
     id: 'costas',
     nome: 'Costas',
+    cor: '#338ced',
     lado: 'costas',
     exercicios: [
       { id: 'puxada-frontal', nome: 'Puxada frontal', ...composto, incremento: 5 },
@@ -49,6 +54,7 @@ export const grupos = [
   {
     id: 'ombros',
     nome: 'Ombros',
+    cor: '#e24d8b',
     lado: 'tronco',
     exercicios: [
       { id: 'desenvolvimento', nome: 'Desenvolvimento (halteres)', ...composto, incremento: 2 },
@@ -59,6 +65,7 @@ export const grupos = [
   {
     id: 'biceps',
     nome: 'Bíceps',
+    cor: '#9887ef',
     lado: 'frente',
     exercicios: [
       { id: 'rosca-direta', nome: 'Rosca direta (barra)', ...isolado, repMin: 8, repMax: 12, barra: true },
@@ -69,6 +76,7 @@ export const grupos = [
   {
     id: 'triceps',
     nome: 'Tríceps',
+    cor: '#0aac23',
     lado: 'costas',
     exercicios: [
       { id: 'triceps-corda', nome: 'Tríceps corda (polia)', ...isolado, incremento: 2.5 },
@@ -79,6 +87,7 @@ export const grupos = [
   {
     id: 'pernas',
     nome: 'Pernas',
+    cor: '#e76624',
     lado: 'pernas',
     exercicios: [
       { id: 'agachamento', nome: 'Agachamento livre', ...composto, descanso: 150, barra: true },
@@ -93,6 +102,7 @@ export const grupos = [
   {
     id: 'cardio',
     nome: 'Cardio',
+    cor: '#eb6263',
     lado: 'inteiro',
     exercicios: [
       { id: 'esteira', nome: 'Esteira', ...faixaCardio, intensidadeNome: 'Velocidade', unidade: 'km/h', passoIntensidade: 0.5 },
@@ -105,6 +115,7 @@ export const grupos = [
   {
     id: 'abdomen',
     nome: 'Abdômen',
+    cor: '#00a888',
     lado: 'frente',
     exercicios: [
       { id: 'abdominal-polia', nome: 'Abdominal na polia', ...isolado, incremento: 2.5, descanso: 60 },
@@ -128,3 +139,6 @@ export function acharExercicioPadrao(id, ex) {
   if (daLista) return daLista
   return ex?.tipo === 'tempo' ? faixaCardio : faixaPadrao
 }
+
+// Cor de um grupo (cinza se não achar)
+export const corDoGrupo = (id) => grupos.find((g) => g.id === id)?.cor ?? '#8b929b'

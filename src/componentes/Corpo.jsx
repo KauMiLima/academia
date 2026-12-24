@@ -71,7 +71,9 @@ const recortes = {
 // niveis (opcional): { peito: 0.8, costas: 0.3, ... } de 0 a 1.
 // Quanto maior, mais forte o verde (vira um "mapa de calor" dos músculos).
 // onEscolher (opcional): deixa os músculos tocáveis; recebe o grupo tocado.
-export default function Corpo({ destaque = [], niveis, lado = 'inteiro', className = '', titulo, onEscolher }) {
+// cores (opcional): { peito: { cor: '#d28e05', forca: 0.8 }, ... } pinta cada grupo com a sua cor;
+// forca (0 a 1) deixa a cor mais forte ou mais apagada. O grupo em "destaque" ganha contorno.
+export default function Corpo({ destaque = [], niveis, cores, lado = 'inteiro', className = '', titulo, onEscolher }) {
   const id = 'corpo' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [x, y, largura, altura] = recortes[lado].split(' ')
 
@@ -91,10 +93,21 @@ export default function Corpo({ destaque = [], niveis, lado = 'inteiro', classNa
           let classe = 'corpo-neutro'
           if (grupo) classe = destaque.includes(grupo) ? 'corpo-ativo' : 'corpo-musculo'
           const nivel = niveis?.[grupo] ?? 0
-          const estilo =
+          let estilo =
             grupo && nivel > 0
               ? { fill: `color-mix(in srgb, var(--destaque) ${Math.round(25 + 75 * nivel)}%, #3a3f46)` }
               : undefined
+          if (cores && grupo) {
+            const pintura = cores[grupo]
+            classe = 'corpo-musculo'
+            estilo = pintura
+              ? { fill: `color-mix(in srgb, ${pintura.cor} ${Math.round(30 + 70 * pintura.forca)}%, #3a3f46)` }
+              : undefined
+            if (destaque.includes(grupo)) {
+              classe = 'corpo-musculo corpo-escolhido'
+              estilo = { fill: pintura?.cor ?? '#8b929b' }
+            }
+          }
           const tocavel = grupo && onEscolher
           return (
             <Tipo

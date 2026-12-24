@@ -1,20 +1,19 @@
 import { useMemo, useState } from 'react'
 import { lerHistorico, lerMeusExercicios } from '../armazenamento'
-import { grupos } from '../dados/exercicios'
+import { corDoGrupo, grupos } from '../dados/exercicios'
 import {
   evolucaoExercicio,
   exerciciosComHistorico,
   grupoDoExercicio,
+  inicioDaSemana,
   recordesRecentes,
   resumoGeral,
   seriesPorGrupo,
-  treinosPorSemana,
 } from '../logica/estatisticas'
 import { formatarData, intensidade, kg, resumirSeries } from '../formatar'
 import Corpo from '../componentes/Corpo'
 import IconeCardio from '../componentes/IconeCardio'
 import GraficoLinha from '../componentes/graficos/GraficoLinha'
-import GraficoBarras from '../componentes/graficos/GraficoBarras'
 import MiniLinha from '../componentes/graficos/MiniLinha'
 import Icone from '../componentes/Icone'
 
@@ -41,7 +40,7 @@ export default function Evolucao() {
       ) : (
         <>
           <Numeros historico={historico} />
-          <Frequencia historico={historico} />
+          <Calendario historico={historico} meusExercicios={meusExercicios} />
           <PorGrupo
             historico={historico}
             exercicios={exercicios}
@@ -88,19 +87,125 @@ function Numeros({ historico }) {
   )
 }
 
-// ---------- 2. Frequência por semana ----------
-function Frequencia({ historico }) {
-  const semanas = treinosPorSemana(historico, 8)
-  const barras = semanas.map((s, i) => ({
-    rotulo: formatarData(s.inicio),
-    valor: s.total,
-    leitura: i === semanas.length - 1 ? 'esta semana' : `semana de ${formatarData(s.inicio)}`,
-  }))
+// ---------- 2. Calendário de treinos (dia a dia) ----------
+const DIAS_SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
+
+// Fundo do quadradinho: uma faixa com a cor de cada grupo treinado no dia
+function fundoDoDia(gruposDoDia) {
+  if (gruposDoDia.length === 0) return undefined
+  if (gruposDoDia.length === 1) return corDoGrupo(gruposDoDia[0])
+  const passo = 100 / gruposDoDia.length
+  const faixas = gruposDoDia.map((g, i) => `${corDoGrupo(g)} ${i * passo}% ${(i + 1) * passo}%`)
+  return `linear-gradient(to bottom, ${faixas.join(', ')})`
+}
+
+function Calendario({ historico, meusExercicios }) {
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  // 5 semanas: da segunda-feira de 4 semanas atrás até o domingo desta semana
+  const primeiro = new Date(inicioDaSemana(hoje.getTime()))
+  primeiro.setDate(primeiro.getDate() - 28)
+  const dias = Array.from({ length: 35 }, (_, i) => {
+    const d = new Date(primeiro)
+    d.setDate(d.getDate() + i)
+    return d
+  })
+
+  // Treinos de cada dia
+  const porDia = {}
+  for (const sessao of historico) {
+    const d = new Date(sessao.data)
+    d.setHours(0, 0, 0, 0)
+    ;(porDia[d.getTime()] ??= []).push(sessao)
+  }
+  const gruposDe = (sessoes = []) => {
+    const ids = new Set(sessoes.flatMap((s) => s.exercicios.map((e) => grupoDoExercicio(e.id, meusExercicios))))
+    return grupos.map((g) => g.id).filter((id) => ids.has(id)) // na ordem fixa dos grupos
+  }
+
+  const [escolhido, setEscolhido] = useState(hoje.getTime())
+  const sessoesDoDia = porDia[escolhido] ?? []
+  const gruposDoDia = gruposDe(sessoesDoDia)
+  const exerciciosDoDia = sessoesDoDia.reduce((n, s) => n + s.exercicios.length, 0)
+  const minutosDoDia = Math.round(sessoesDoDia.reduce((n, s) => n + (s.duracao ?? 0), 0) / 60000)
+  const textoDia = new Date(escolhido).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const diaEscolhido = textoDia.charAt(0).toUpperCase() + textoDia.slice(1) // "Quarta-feira, 23 de dezembro"
+
+  const trintaDias = hoje.getTime() - 29 * 24 * 60 * 60 * 1000
+  const diasTreinados = Object.keys(porDia).filter((d) => Number(d) >= trintaDias).length
+  const gruposVisiveis = gruposDe(dias.flatMap((d) => porDia[d.getTime()] ?? []))
+
   return (
     <section className="cartao">
-      <p className="cartao-titulo">Treinos por semana</p>
-      <GraficoBarras barras={barras} formatarValor={(v) => plural(v, 'treino', 'treinos')} />
-      <p className="dica">Últimas 8 semanas. Toque nas barras para ver cada uma.</p>
+      <div className="editar-cabecalho">
+        <p className="cartao-titulo">Seus dias de treino</p>
+        <span className="calendario-total">
+          <strong>{diasTreinados}</strong> {diasTreinados === 1 ? 'dia' : 'dias'} em 30 dias
+        </span>
+      </div>
+
+      <div className="calendario" role="grid" aria-label="Calendário de treinos">
+        {DIAS_SEMANA.map((d, i) => (
+          <span key={`c${i}`} className="calendario-cabeca">
+            {d}
+          </span>
+        ))}
+        {dias.map((d) => {
+          const t = d.getTime()
+          const doDia = gruposDe(porDia[t])
+          const futuro = t > hoje.getTime()
+          return (
+            <button
+              key={t}
+              className={[
+                'calendario-dia',
+                doDia.length ? 'calendario-treinou' : '',
+                t === hoje.getTime() ? 'calendario-hoje' : '',
+                t === escolhido ? 'calendario-escolhido' : '',
+              ].join(' ')}
+              style={{ background: fundoDoDia(doDia) }}
+              disabled={futuro}
+              onClick={() => setEscolhido(t)}
+              aria-label={d.toLocaleDateString('pt-BR')}
+            >
+              {d.getDate()}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="calendario-leitura">
+        <p className="calendario-data">{diaEscolhido}</p>
+        {sessoesDoDia.length > 0 ? (
+          <>
+            <div className="legenda-grupos">
+              {gruposDoDia.map((g) => (
+                <span key={g} className="legenda-grupo">
+                  <span className="bolinha" style={{ background: corDoGrupo(g) }} />
+                  {grupos.find((x) => x.id === g)?.nome}
+                </span>
+              ))}
+            </div>
+            <p className="exercicio-detalhe">
+              {plural(exerciciosDoDia, 'exercício', 'exercícios')}
+              {minutosDoDia > 0 && ` · ${minutosDoDia} min`}
+            </p>
+          </>
+        ) : (
+          <p className="exercicio-detalhe">{escolhido === hoje.getTime() ? 'Ainda sem treino hoje.' : 'Dia de descanso.'}</p>
+        )}
+      </div>
+
+      {gruposVisiveis.length > 0 && (
+        <div className="legenda-grupos legenda-pequena">
+          {gruposVisiveis.map((g) => (
+            <span key={g} className="legenda-grupo">
+              <span className="bolinha" style={{ background: corDoGrupo(g) }} />
+              {grupos.find((x) => x.id === g)?.nome}
+            </span>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -131,13 +236,9 @@ function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrup
   const nomeAtual = todos.find((g) => g.id === atual)?.nome
   const aberto = exercicioId === undefined ? lista[0]?.id : exercicioId
 
-  // Músculos com treino ficam num verde mais apagado; o escolhido, verde forte
-  const verdeApagado = 'color-mix(in srgb, var(--destaque) 40%, #3a3f46)'
-  const niveis = Object.fromEntries(
-    Object.keys(porGrupo)
-      .filter((g) => g !== atual)
-      .map((g) => [g, 0.2]),
-  )
+  // Cada grupo com treino aparece na sua cor (mais apagada); o escolhido, na cor forte e com contorno
+  const cores = Object.fromEntries(Object.keys(porGrupo).map((g) => [g, { cor: corDoGrupo(g), forca: 0.35 }]))
+  const comDados = todos.filter((g) => porGrupo[g.id])
 
   return (
     <section className="cartao">
@@ -146,36 +247,52 @@ function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrup
       <div className="mapa-musculos">
         <Corpo
           destaque={[atual]}
-          niveis={niveis}
+          cores={cores}
           onEscolher={onTrocarGrupo}
           className="mapa-corpo"
           titulo="Toque num músculo para ver a evolução dele"
         />
         <button
           className={`mapa-cardio ${atual === 'cardio' ? 'mapa-cardio-ativo' : ''}`}
+          style={atual === 'cardio' ? { borderColor: corDoGrupo('cardio') } : undefined}
           onClick={() => onTrocarGrupo('cardio')}
           aria-pressed={atual === 'cardio'}
         >
           <IconeCardio
             ativo={atual === 'cardio'}
-            estiloCoracao={atual !== 'cardio' && porGrupo.cardio ? { fill: verdeApagado } : undefined}
+            estiloCoracao={{
+              fill:
+                atual === 'cardio'
+                  ? corDoGrupo('cardio')
+                  : porGrupo.cardio
+                    ? `color-mix(in srgb, ${corDoGrupo('cardio')} 55%, #3a3f46)`
+                    : undefined,
+            }}
           />
           <span>Cardio</span>
         </button>
       </div>
 
-      <div className="mapa-legenda">
-        <p>
-          <strong>{nomeAtual}</strong>
-          {lista.length > 0 && <span> · {plural(lista.length, 'exercício', 'exercícios')}</span>}
-        </p>
-        {porGrupo.outros && (
-          <button className={`chip ${atual === 'outros' ? 'chip-ativo' : ''}`} onClick={() => onTrocarGrupo('outros')}>
-            Outros
+      {/* Legenda: cada grupo com a sua cor (também dá pra tocar aqui) */}
+      <div className="legenda-grupos">
+        {comDados.map((g) => (
+          <button
+            key={g.id}
+            className={`legenda-grupo legenda-botao ${g.id === atual ? 'legenda-ativa' : ''}`}
+            style={g.id === atual ? { borderColor: corDoGrupo(g.id) } : undefined}
+            onClick={() => onTrocarGrupo(g.id)}
+          >
+            <span className="bolinha" style={{ background: corDoGrupo(g.id) }} />
+            {g.nome}
           </button>
-        )}
+        ))}
       </div>
-      <p className="dica">Toque num músculo do desenho para trocar. Verde apagado = já tem treino.</p>
+
+      <p className="mapa-titulo-grupo">
+        <span className="bolinha bolinha-grande" style={{ background: corDoGrupo(atual) }} />
+        <strong>{nomeAtual}</strong>
+        {lista.length > 0 && <span> · {plural(lista.length, 'exercício', 'exercícios')}</span>}
+      </p>
 
       {lista.length === 0 && <p className="exercicio-detalhe">Você ainda não tem treinos de {nomeAtual?.toLowerCase()}.</p>}
 
@@ -237,20 +354,24 @@ function Musculos({ historico, meusExercicios }) {
     .map((g) => ({ id: g.id, nome: g.nome, total: contagem[g.id] ?? 0 }))
     .sort((a, b) => b.total - a.total)
   const maior = Math.max(1, ...linhas.filter((l) => l.id !== 'cardio').map((l) => l.total))
-  const niveis = Object.fromEntries(linhas.map((l) => [l.id, l.total / maior]))
+  const cores = Object.fromEntries(
+    linhas.filter((l) => l.total > 0).map((l) => [l.id, { cor: corDoGrupo(l.id), forca: Math.min(1, l.total / maior) }]),
+  )
   const maiorGeral = Math.max(1, ...linhas.map((l) => l.total))
 
   return (
     <section className="cartao">
       <p className="cartao-titulo">Músculos treinados (30 dias)</p>
-      <Corpo niveis={niveis} className="corpo-calor" titulo="Mapa dos músculos mais treinados" />
-      <p className="dica">Quanto mais forte o verde, mais séries o músculo recebeu.</p>
+      <Corpo cores={cores} className="corpo-calor" titulo="Mapa dos músculos mais treinados" />
+      <p className="dica">Cada músculo tem a sua cor. Quanto mais forte, mais séries ele recebeu.</p>
       <ul className="medidores">
         {linhas.map((l) => (
           <li key={l.id} className={l.total === 0 ? 'medidor-zerado' : ''}>
-            <span className="medidor-nome">{l.nome}</span>
+            <span className="medidor-nome">
+              <span className="bolinha" style={{ background: corDoGrupo(l.id) }} /> {l.nome}
+            </span>
             <span className="medidor-trilho">
-              <span style={{ transform: `scaleX(${l.total / maiorGeral})` }} />
+              <span style={{ transform: `scaleX(${l.total / maiorGeral})`, background: corDoGrupo(l.id) }} />
             </span>
             <span className="medidor-valor">
               {l.id === 'cardio' ? plural(l.total, 'sessão', 'sessões') : plural(l.total, 'série', 'séries')}
