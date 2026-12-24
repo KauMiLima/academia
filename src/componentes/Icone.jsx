@@ -79,6 +79,8 @@ const caminhos = {
   flag: <path d="M5 21V4M5 4h12l-2.5 4L17 12H5" />,
   cloud: <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z" />,
   'cloud-off': <path d="M3 3l18 18M8.5 8.6A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1 2.4 7.7M15 18H7a4.5 4.5 0 0 1-1.6-8.7" />,
+  'chevron-up': <path d="M6 15l6-6 6 6" />,
+  'chevron-down': <path d="M6 9l6 6 6-6" />,
   bell: <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />,
   sliders: (
     <>

@@ -15,6 +15,9 @@ const arredondar = (n) => Math.round(n * 10) / 10
 export function metaInicial(ex, ultimaVez) {
   if (ex.tipo === 'tempo') return metaInicialCardio(ex, ultimaVez)
   if (!ultimaVez || ultimaVez.series.length === 0) {
+    if (ex.semPeso) {
+      return { peso: 0, reps: ex.repMin, tipo: 'novo', texto: `Primeira vez: tenta ${ex.repMin} reps com boa execução.` }
+    }
     return {
       peso: null,
       reps: ex.repMin,
@@ -28,6 +31,21 @@ export function metaInicial(ex, ultimaVez) {
 // Depois de cada série: diz o que fazer na próxima
 export function avaliarSerie(ex, meta, feito) {
   const { peso, reps } = feito
+
+  // Sem peso (barra fixa, flexão...): a evolução é só nas repetições
+  if (ex.semPeso) {
+    if (reps >= ex.repMax) {
+      return {
+        tipo: 'carga',
+        texto: `Bateu ${reps} reps, o topo da faixa! Mantém ${ex.repMax} ou deixa mais difícil (Ajustar).`,
+        proxima: { peso: 0, reps: ex.repMax },
+      }
+    }
+    const novasReps = reps >= meta.reps ? Math.min(reps + 1, ex.repMax) : meta.reps
+    return reps >= meta.reps
+      ? { tipo: 'reps', texto: `Meta batida! Tenta ${novasReps} reps.`, proxima: { peso: 0, reps: novasReps } }
+      : { tipo: 'manter', texto: `${faltaram(meta.reps - reps)} Tenta ${meta.reps} de novo.`, proxima: { peso: 0, reps: meta.reps } }
+  }
 
   if (reps >= ex.repMax) {
     const novoPeso = arredondar(peso + ex.incremento)
@@ -56,6 +74,20 @@ export function avaliarSerie(ex, meta, feito) {
 
 // No fim do exercício: meta para o próximo treino
 export function proximoTreino(ex, series) {
+  if (ex.semPeso) {
+    const menor = Math.min(...series.map((s) => s.reps))
+    if (series.length >= ex.series && menor >= ex.repMax) {
+      return {
+        peso: 0,
+        reps: ex.repMax,
+        tipo: 'carga',
+        texto: `Você fez ${ex.repMax} reps em todas as séries! Suba a faixa de reps em Ajustar (ou coloque peso).`,
+      }
+    }
+    const reps = Math.max(ex.repMin, Math.min(menor + 1, ex.repMax))
+    return { peso: 0, reps, tipo: menor < ex.repMin ? 'manter' : 'reps', texto: `Tenta ${reps} reps em todas as séries.` }
+  }
+
   const pesoTopo = Math.max(...series.map((s) => s.peso))
   const seriesNoTopo = series.filter((s) => s.peso === pesoTopo)
   const menorReps = Math.min(...seriesNoTopo.map((s) => s.reps))

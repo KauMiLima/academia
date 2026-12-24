@@ -30,6 +30,7 @@ export const grupos = [
     lado: 'frente', // lado do bonequinho que aparece no cartão
     exercicios: [
       { id: 'supino-reto', nome: 'Supino reto (barra)', ...composto, barra: true },
+      { id: 'flexao', nome: 'Flexão', ...isolado, repMin: 8, repMax: 25, semPeso: true, aquecimento: 0 },
       { id: 'supino-inclinado', nome: 'Supino inclinado (halteres)', ...composto, incremento: 2 },
       { id: 'crucifixo-maquina', nome: 'Crucifixo (máquina)', ...isolado, incremento: 5 },
       { id: 'crossover', nome: 'Crossover (polia)', ...isolado, incremento: 2.5 },
@@ -41,6 +42,7 @@ export const grupos = [
     lado: 'costas',
     exercicios: [
       { id: 'puxada-frontal', nome: 'Puxada frontal', ...composto, incremento: 5 },
+      { id: 'barra-fixa', nome: 'Barra fixa', ...composto, repMin: 4, repMax: 12, semPeso: true }, // semPeso: só reps
       { id: 'remada-curvada', nome: 'Remada curvada (barra)', ...composto, barra: true },
       { id: 'remada-baixa', nome: 'Remada baixa (máquina)', ...composto, incremento: 5 },
       { id: 'pulldown-corda', nome: 'Pulldown com corda', ...isolado, incremento: 2.5 },
@@ -108,7 +110,8 @@ export const grupos = [
     lado: 'frente',
     exercicios: [
       { id: 'abdominal-polia', nome: 'Abdominal na polia', ...isolado, incremento: 2.5, descanso: 60 },
-      { id: 'abdominal-infra', nome: 'Elevação de pernas', ...isolado, repMin: 10, repMax: 20, incremento: 1, descanso: 60 },
+      { id: 'abdominal-infra', nome: 'Elevação de pernas', ...isolado, repMin: 10, repMax: 20, descanso: 60, semPeso: true },
+      { id: 'abdominal-chao', nome: 'Abdominal no chão', ...isolado, repMin: 15, repMax: 30, descanso: 45, semPeso: true },
     ],
   },
 ]

@@ -49,8 +49,10 @@ export function evolucaoExercicio(historico, exercicioId) {
       : ex.series.reduce((a, b) => (b.peso > a.peso || (b.peso === a.peso && b.reps > a.reps) ? b : a))
     pontos.push({
       data: sessao.data,
-      valor: cardio ? melhor.intensidade : melhor.peso,
+      // sem peso (peso do corpo): a evolução é medida pelas reps
+      valor: cardio ? melhor.intensidade : melhor.peso === 0 ? melhor.reps : melhor.peso,
       cardio,
+      porReps: !cardio && melhor.peso === 0,
       series: ex.series,
     })
   }
@@ -92,7 +94,7 @@ export function recordesRecentes(historico, dias = 30, agora = Date.now()) {
     let melhor = -Infinity
     pontos.forEach((p, i) => {
       if (i > 0 && p.valor > melhor && agora - p.data <= dias * DIA) {
-        recordes.push({ id, nome, data: p.data, valor: p.valor, anterior: melhor })
+        recordes.push({ id, nome, data: p.data, valor: p.valor, anterior: melhor, porReps: p.porReps })
       }
       melhor = Math.max(melhor, p.valor)
     })

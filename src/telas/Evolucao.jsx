@@ -192,7 +192,8 @@ function Calendario({ historico, meusExercicios }) {
 function resumoDoExercicio(pontos) {
   const cardio = pontos[0].cardio
   const primeira = pontos[0].series[0]
-  const formatar = (v) => (cardio ? intensidade(v, primeira.intensidadeNome, primeira.unidade) : kg(v))
+  const formatar = (v) =>
+    cardio ? intensidade(v, primeira.intensidadeNome, primeira.unidade) : pontos[0].porReps ? `${v} reps` : kg(v)
   const inicio = pontos[0].valor
   const atual = pontos[pontos.length - 1].valor
   const diferenca = Math.round((atual - inicio) * 10) / 10
@@ -402,10 +403,10 @@ function Recordes({ historico }) {
           {recordes.map((r) => (
             <li key={`${r.id}-${r.data}`}>
               <span className="exercicio-nome">
-                {r.nome}: {kg(r.valor)}
+                {r.nome}: {r.porReps ? `${r.valor} reps` : kg(r.valor)}
               </span>
               <span className="exercicio-detalhe">
-                {formatarData(r.data)} · antes era {kg(r.anterior)}
+                {formatarData(r.data)} · antes era {r.porReps ? `${r.anterior} reps` : kg(r.anterior)}
               </span>
             </li>
           ))}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { apagarSessao, lerMeusExercicios, substituirSessao } from '../armazenamento'
 import { grupos } from '../dados/exercicios'
 import { grupoDoExercicio } from '../logica/estatisticas'
-import { formatarDataLonga, kg, resumirCardio } from '../formatar'
+import { formatarDataLonga, resumirCardio, textoSerie } from '../formatar'
 import EditarSerie from '../componentes/EditarSerie'
 import EditarCardio from '../componentes/EditarCardio'
 import TrocarExercicio from '../componentes/TrocarExercicio'
@@ -119,7 +119,7 @@ export default function EditarTreino({ sessao, onFechar }) {
                 <li key={j}>
                   <button className="serie" onClick={() => setEditando({ ex: i, serie: j })}>
                     <span className="serie-numero">{j + 1}</span>
-                    <span>{ehCardio(e) ? resumirCardio(s) : `${kg(s.peso)} × ${s.reps}`}</span>
+                    <span>{ehCardio(e) ? resumirCardio(s) : textoSerie(s)}</span>
                     <Icone nome="pencil" className="serie-editar" />
                   </button>
                 </li>

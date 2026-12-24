@@ -6,7 +6,8 @@ import Contador from './Contador'
 export default function EditarSerie({ numero, serie, titulo, onSalvar, onApagar, onFechar }) {
   const [peso, setPeso] = useState(serie.peso)
   const [reps, setReps] = useState(serie.reps)
-  const podeSalvar = peso !== '' && reps !== '' && Number(reps) > 0
+  const semPeso = serie.peso === 0
+  const podeSalvar = (semPeso || peso !== '') && reps !== '' && Number(reps) > 0
 
   function salvar(e) {
     e.preventDefault()
@@ -24,7 +25,7 @@ export default function EditarSerie({ numero, serie, titulo, onSalvar, onApagar,
         <p className="cartao-titulo">{titulo ?? `Corrigir série ${numero}`}</p>
 
         <div className="contadores">
-          <Contador rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
+          {!semPeso && <Contador rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />}
           <Contador rotulo="Reps feitas" valor={reps} passo={1} onChange={setReps} />
         </div>
 

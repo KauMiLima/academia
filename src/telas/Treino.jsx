@@ -20,7 +20,7 @@ import { useDescanso } from '../hooks/useDescanso'
 import { useTelaLigada } from '../hooks/useTelaLigada'
 import { recalcularExercicio } from '../logica/progressao'
 import { prepararAudio } from '../alarme'
-import { formatarData, formatarTempo, kg, resumirCardio, resumirSeries } from '../formatar'
+import { formatarData, formatarTempo, kg, resumirCardio, resumirSeries, textoSerie } from '../formatar'
 import Icone from '../componentes/Icone'
 
 export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
@@ -105,7 +105,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   function voltarAoPadrao() {
     removerAjuste(ex.id)
     const padrao = acharExercicioPadrao(ex.id, ex)
-    const campos = ['series', 'repMin', 'repMax', 'incremento', 'descanso', 'aquecimento', 'tempoMin', 'tempoMax', 'passoTempo', 'passoIntensidade']
+    const campos = ['series', 'repMin', 'repMax', 'incremento', 'descanso', 'aquecimento', 'semPeso', 'tempoMin', 'tempoMax', 'passoTempo', 'passoIntensidade']
     aplicarFaixa({ ...Object.fromEntries(campos.filter((c) => c in padrao).map((c) => [c, padrao[c]])), ajustado: false })
   }
 
@@ -148,7 +148,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
   const ultimaSerie = ex.feitas[ex.feitas.length - 1]
 
   return (
-    <div className="tela tela-treino">
+    <div className={`tela tela-treino ${descanso.ativo || descanso.tocando ? 'com-descanso' : ''}`}>
       <header className="topo">
         <button className="link" onClick={onCancelar}>
           Cancelar
@@ -182,7 +182,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
         <p className="exercicio-faixa">
           {ehCardio
             ? `${ex.tempoMin}–${ex.tempoMax} min · depois sobe ${ex.intensidadeNome.toLowerCase()}`
-            : `${ex.series} séries · ${ex.repMin}–${ex.repMax} reps · descanso ${formatarTempo(ex.descanso)}`}
+            : `${ex.series} séries · ${ex.repMin}–${ex.repMax} reps${ex.semPeso ? ' · peso do corpo' : ''} · descanso ${formatarTempo(ex.descanso)}`}
         </p>
         {ex.ultima && (
           <p className="exercicio-ultima">
@@ -225,7 +225,7 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
               <li key={i}>
                 <button className={`serie serie-${s.tipo}`} onClick={() => setEditando(i)}>
                   <span className="serie-numero">{i + 1}</span>
-                  <span>{ehCardio ? resumirCardio(s) : `${kg(s.peso)} × ${s.reps}`}</span>
+                  <span>{ehCardio ? resumirCardio(s) : textoSerie(s)}</span>
                   <Icone nome="pencil" className="serie-editar" />
                 </button>
               </li>
@@ -275,10 +275,10 @@ export default function Treino({ treino, setTreino, onFinalizar, onCancelar }) {
 
       <nav className="navegacao">
         <button className="link" disabled={indice === 0} onClick={() => irPara(indice - 1)}>
-          <Icone nome="arrow-left" /> Anterior
+          <Icone nome="arrow-left" /> Exercício anterior
         </button>
         <button className="link" disabled={ehUltimoExercicio} onClick={() => irPara(indice + 1)}>
-          Pular <Icone nome="arrow-right" />
+          Próximo exercício <Icone nome="arrow-right" />
         </button>
       </nav>
 
@@ -337,11 +337,11 @@ function FormularioSerie({ ex, onRegistrar }) {
   const [reps, setReps] = useState(ex.meta.reps)
   const [vendoAnilhas, setVendoAnilhas] = useState(false)
   const numeroSerie = ex.feitas.length + 1
-  const podeRegistrar = peso !== '' && reps !== '' && Number(reps) > 0
+  const podeRegistrar = (ex.semPeso || peso !== '') && reps !== '' && Number(reps) > 0
 
   function enviar(e) {
     e.preventDefault()
-    if (podeRegistrar) onRegistrar({ peso: Number(peso), reps: Number(reps) })
+    if (podeRegistrar) onRegistrar({ peso: ex.semPeso ? 0 : Number(peso), reps: Number(reps) })
   }
 
   return (
@@ -350,16 +350,18 @@ function FormularioSerie({ ex, onRegistrar }) {
         Série {numeroSerie} de {ex.series}
       </p>
       <p className="meta">
-        Meta: <strong>{ex.meta.peso != null ? kg(ex.meta.peso) : 'peso livre'}</strong> ×{' '}
+        Meta: <strong>{ex.semPeso ? 'peso do corpo' : ex.meta.peso != null ? kg(ex.meta.peso) : 'peso livre'}</strong> ×{' '}
         <strong>{ex.meta.reps} reps</strong>
       </p>
 
       <div className="contadores">
-        <Contador key={versaoPeso} rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
+        {!ex.semPeso && (
+          <Contador key={versaoPeso} rotulo="Peso" valor={peso} passo={1} onChange={setPeso} sufixo="kg" decimal />
+        )}
         <Contador rotulo="Reps feitas" valor={reps} passo={1} onChange={setReps} />
       </div>
 
-      {usaBarra(ex) && (
+      {usaBarra(ex) && !ex.semPeso && (
         <button type="button" className="link link-forte" onClick={() => setVendoAnilhas(true)}>
           <Icone nome="dumbbell" /> Quais anilhas colocar?
         </button>

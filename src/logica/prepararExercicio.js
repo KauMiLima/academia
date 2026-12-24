@@ -6,7 +6,7 @@ import { sugerirReducao } from './reducao'
 // A normal fica guardada em "semReducao" para você poder recusar a redução.
 function metaDeHoje(ex, ultima) {
   const normal = metaInicial(ex, ultima)
-  if (ex.tipo === 'tempo') return normal
+  if (ex.tipo === 'tempo' || ex.semPeso) return normal // sem peso não tem o que reduzir
   const reducao = sugerirReducao(ex, sessoesDoExercicio(ex.id))
   return reducao ? { ...reducao, semReducao: normal } : normal
 }

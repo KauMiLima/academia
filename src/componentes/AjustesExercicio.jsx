@@ -31,6 +31,7 @@ export default function AjustesExercicio({ ex, padrao, onSalvar, onPadrao, onFec
   const [valores, setValores] = useState(() =>
     Object.fromEntries(campos.map((c) => [c.chave, ex[c.chave] ?? (c.chave === 'aquecimento' ? 1 : '')])),
   )
+  const [semPeso, setSemPeso] = useState(!!ex.semPeso)
   const mudar = (chave) => (v) => setValores((atual) => ({ ...atual, [chave]: v }))
 
   // Confere se faz sentido antes de salvar
@@ -43,13 +44,14 @@ export default function AjustesExercicio({ ex, padrao, onSalvar, onPadrao, onFec
   else if (!cardio && n('series') < 1) erro = 'Precisa de pelo menos 1 série.'
   else if (!cardio && n('repMin') < 1) erro = 'As reps mínimas precisam ser pelo menos 1.'
   else if (!cardio && n('repMax') < n('repMin')) erro = 'As reps máximas não podem ser menores que as mínimas.'
-  else if (!cardio && n('incremento') <= 0) erro = 'O peso para subir precisa ser maior que zero.'
+  else if (!cardio && !semPeso && n('incremento') <= 0) erro = 'O peso para subir precisa ser maior que zero.'
   else if (!cardio && n('aquecimento') > 3) erro = 'No máximo 3 séries de aquecimento.'
 
   function salvar(e) {
     e.preventDefault()
     if (erro) return
-    onSalvar(Object.fromEntries(campos.map((c) => [c.chave, Number(valores[c.chave])])))
+    const novos = Object.fromEntries(campos.map((c) => [c.chave, Number(valores[c.chave])]))
+    onSalvar(cardio ? novos : { ...novos, semPeso })
   }
 
   return (
@@ -59,11 +61,23 @@ export default function AjustesExercicio({ ex, padrao, onSalvar, onPadrao, onFec
         <p className="dica">
           {cardio
             ? 'O app sobe o tempo até o máximo e, quando chega lá, sobe a intensidade e volta pro mínimo.'
-            : 'O app sobe as reps até o máximo e, quando você bate o máximo em todas as séries, sobe a carga.'}
+            : semPeso
+              ? 'O app sobe as reps até o máximo. Quando você bater o máximo, suba a faixa de reps.'
+              : 'O app sobe as reps até o máximo e, quando você bate o máximo em todas as séries, sobe a carga.'}
         </p>
 
+        {!cardio && (
+          <label className="interruptor">
+            <input type="checkbox" checked={semPeso} onChange={(e) => setSemPeso(e.target.checked)} />
+            <span>
+              <strong>Sem peso (peso do corpo)</strong>
+              <small>Para barra fixa, flexão, abdominal... registra só as reps.</small>
+            </span>
+          </label>
+        )}
+
         <div className="folha-lista contadores">
-          {campos.map((c) => (
+          {campos.filter((c) => !(semPeso && c.chave === 'incremento')).map((c) => (
             <Contador
               key={c.chave}
               rotulo={

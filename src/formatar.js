@@ -1,5 +1,5 @@
-// 42.5 -> "42,5 kg"
-export const kg = (n) => `${Number(n).toLocaleString('pt-BR')} kg`
+// 42.5 -> "42,5 kg" | 0 -> "peso do corpo" (exercícios sem peso)
+export const kg = (n) => (Number(n) === 0 ? 'peso do corpo' : `${Number(n).toLocaleString('pt-BR')} kg`)
 
 // 8.5 -> "8,5"
 const numero = (n) => Number(n).toLocaleString('pt-BR')
@@ -50,5 +50,8 @@ export function resumirSeries(series) {
     if (ultimo && ultimo.peso === s.peso) ultimo.reps.push(s.reps)
     else blocos.push({ peso: s.peso, reps: [s.reps] })
   }
-  return blocos.map((b) => `${kg(b.peso)} × ${b.reps.join(', ')}`).join(' · ')
+  return blocos.map((b) => (b.peso === 0 ? `${b.reps.join(', ')} reps` : `${kg(b.peso)} × ${b.reps.join(', ')}`)).join(' · ')
 }
+
+// Uma série: "54 kg × 9" ou, sem peso, "9 reps"
+export const textoSerie = (s) => (s.peso === 0 ? `${s.reps} reps` : `${kg(s.peso)} × ${s.reps}`)
