@@ -1963,3 +1963,63 @@ div.aviso .link {
 .calendario-grupos {
   font-weight: 600;
 }
+
+.escala-evolucao {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  justify-items: start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fundo);
+}
+
+.escala-evolucao small {
+  color: var(--texto-suave);
+  opacity: 0.75;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* régua das cores da evolução */
+.escala-evolucao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 10px;
+}
+
+.escala-barra {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  height: 10px;
+}
+
+.escala-barra span:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.escala-barra span:last-child {
+  border-radius: 0 5px 5px 0;
+}
+
+.escala-marcas {
+  position: relative;
+  height: 14px;
+}
+
+.escala-marcas span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.escala-pontas {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}

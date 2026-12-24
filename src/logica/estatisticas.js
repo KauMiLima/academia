@@ -118,14 +118,20 @@ export function resumoGeral(historico, agora = Date.now()) {
 // O grupo fica com a média dos exercícios dele.
 export const SEMANAS_EVOLUCAO = 8
 
+// 7 níveis: dois de queda (vermelho), um neutro (cinza) e quatro de evolução (verde ficando mais forte).
+// "ate" = limite de cima do nível, em % de mudança da carga.
 export const NIVEIS_EVOLUCAO = [
-  { id: 'caiu', nome: 'Caiu', cor: '#eb6263', ate: -2 },
-  { id: 'parado', nome: 'Parado', cor: '#d28e05', ate: 2 },
-  { id: 'subindo', nome: 'Evoluindo', cor: '#3fb950', ate: 10 },
-  { id: 'voando', nome: 'Evoluindo muito', cor: '#c6f432', ate: Infinity },
+  { id: 'caiu-muito', nome: 'Caiu muito', cor: '#f2524a', ate: -10 },
+  { id: 'caiu', nome: 'Caiu', cor: '#a8504b', ate: -2 },
+  { id: 'parado', nome: 'Parado', cor: '#9aa0a8', ate: 2 },
+  { id: 'comecando', nome: 'Começando', cor: '#4f8f4c', ate: 5 },
+  { id: 'evoluindo', nome: 'Evoluindo', cor: '#3fc463', ate: 10 },
+  { id: 'muito', nome: 'Evoluindo muito', cor: '#9be04a', ate: 20 },
+  { id: 'voando', nome: 'Voando', cor: '#c6f432', ate: Infinity },
 ]
 
-export const nivelDaEvolucao = (porcento) => NIVEIS_EVOLUCAO.find((n) => porcento < n.ate) ?? NIVEIS_EVOLUCAO[3]
+export const nivelDaEvolucao = (porcento) =>
+  NIVEIS_EVOLUCAO.find((n) => porcento < n.ate) ?? NIVEIS_EVOLUCAO[NIVEIS_EVOLUCAO.length - 1]
 
 export function evolucaoDosGrupos(historico, meusExercicios = [], agora = Date.now()) {
   const desde = agora - SEMANAS_EVOLUCAO * 7 * DIA

@@ -214,10 +214,10 @@ function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrup
   const aberto = exercicioId === undefined ? lista[0]?.id : exercicioId
 
   // Cada grupo com treino aparece na sua cor (mais apagada); o escolhido, na cor forte e com contorno
-  // A cor de cada músculo mostra o quanto ele EVOLUIU nas últimas semanas:
-  // vermelho = caiu, amarelo = parado, verde = evoluindo, verde-limão = evoluindo muito
+  // A cor de cada músculo mostra o quanto ele EVOLUIU nas últimas semanas
+  // (vermelho = caiu, cinza = parado, verdes cada vez mais fortes = evoluindo). Níveis em estatisticas.js
   const evolucao = evolucaoDosGrupos(historico, meusExercicios)
-  const corDe = (g) => evolucao[g]?.nivel.cor ?? '#5b6169' // cinza: ainda sem dados suficientes
+  const corDe = (g) => evolucao[g]?.nivel.cor ?? '#4a4f57' // cinza escuro: ainda sem dados suficientes
   const cores = Object.fromEntries(Object.keys(porGrupo).map((g) => [g, { cor: corDe(g), forca: 0.85 }]))
   const comDados = todos.filter((g) => porGrupo[g.id])
   const textoEvolucao = (g) => {
@@ -252,13 +252,25 @@ function PorGrupo({ historico, exercicios, meusExercicios, grupoId, onTrocarGrup
         </button>
       </div>
 
-      {/* O que cada cor quer dizer */}
+      {/* O que cada cor quer dizer: uma régua de 7 faixas, da queda à evolução */}
       <div className="escala-evolucao" aria-label="Legenda das cores">
-        {NIVEIS_EVOLUCAO.map((n) => (
-          <span key={n.id}>
-            <span className="bolinha" style={{ background: n.cor }} /> {n.nome}
-          </span>
-        ))}
+        <div className="escala-barra">
+          {NIVEIS_EVOLUCAO.map((n) => (
+            <span key={n.id} style={{ background: n.cor }} title={n.nome} />
+          ))}
+        </div>
+        <div className="escala-marcas">
+          {NIVEIS_EVOLUCAO.slice(0, -1).map((n, i) => (
+            <span key={n.id} style={{ left: `${((i + 1) / NIVEIS_EVOLUCAO.length) * 100}%` }}>
+              {n.ate > 0 ? `+${n.ate}` : n.ate}%
+            </span>
+          ))}
+        </div>
+        <div className="escala-pontas">
+          <span>Caiu</span>
+          <span>Parado</span>
+          <span>Evoluindo</span>
+        </div>
       </div>
 
       {/* Cada grupo com a cor da evolução e o número (também dá pra tocar aqui) */}
