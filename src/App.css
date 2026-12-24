@@ -1929,3 +1929,37 @@ div.aviso .link {
 .calendario-data {
   font-weight: 700;
 }
+
+/* ---------- Cores da evolução ---------- */
+.escala-evolucao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.escala-evolucao > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legenda-numero {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.legenda-ativa .legenda-numero {
+  color: var(--texto);
+}
+
+.calendario-treinou {
+  background: var(--destaque);
+}
+
+.calendario-grupos {
+  font-weight: 600;
+}

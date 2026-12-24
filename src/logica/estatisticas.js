@@ -112,3 +112,35 @@ export function resumoGeral(historico, agora = Date.now()) {
     recordesSemana: recordesRecentes(historico, 7, agora).filter((r) => r.data >= inicioDaSemana(agora)).length,
   }
 }
+
+// ---------- Evolução de cada grupo muscular ----------
+// Para cada exercício do grupo: quanto a melhor marca mudou nas últimas semanas (em %).
+// O grupo fica com a média dos exercícios dele.
+export const SEMANAS_EVOLUCAO = 8
+
+export const NIVEIS_EVOLUCAO = [
+  { id: 'caiu', nome: 'Caiu', cor: '#eb6263', ate: -2 },
+  { id: 'parado', nome: 'Parado', cor: '#d28e05', ate: 2 },
+  { id: 'subindo', nome: 'Evoluindo', cor: '#3fb950', ate: 10 },
+  { id: 'voando', nome: 'Evoluindo muito', cor: '#c6f432', ate: Infinity },
+]
+
+export const nivelDaEvolucao = (porcento) => NIVEIS_EVOLUCAO.find((n) => porcento < n.ate) ?? NIVEIS_EVOLUCAO[3]
+
+export function evolucaoDosGrupos(historico, meusExercicios = [], agora = Date.now()) {
+  const desde = agora - SEMANAS_EVOLUCAO * 7 * DIA
+  const porGrupo = {}
+  for (const { id } of exerciciosComHistorico(historico)) {
+    const pontos = evolucaoExercicio(historico, id).filter((p) => p.data >= desde)
+    if (pontos.length < 2 || !(pontos[0].valor > 0)) continue
+    const porcento = ((pontos[pontos.length - 1].valor - pontos[0].valor) / pontos[0].valor) * 100
+    const grupo = grupoDoExercicio(id, meusExercicios) ?? 'outros'
+    ;(porGrupo[grupo] ??= []).push(porcento)
+  }
+  return Object.fromEntries(
+    Object.entries(porGrupo).map(([grupo, lista]) => {
+      const media = Math.round(lista.reduce((s, v) => s + v, 0) / lista.length)
+      return [grupo, { porcento: media, nivel: nivelDaEvolucao(media) }]
+    }),
+  )
+}
