@@ -664,7 +664,14 @@ button.serie {
 
 .folha-fundo {
   position: fixed;
-  inset: 0;
+  /* ocupa só a parte da tela que o teclado não cobre (ver teclado.js) */
+  top: var(--vv-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--vv-altura, 100%);
+  transition:
+    height 0.25s ease,
+    top 0.25s ease;
   z-index: 20;
   background: rgb(0 0 0 / 0.6);
   display: flex;
@@ -1266,7 +1273,12 @@ button.serie {
 }
 
 .folha-alta {
-  max-height: 85dvh;
+  max-height: min(85dvh, calc(var(--vv-altura, 100dvh) - 24px));
+}
+
+/* Com o teclado aberto não precisa do espaço da barra do iPhone embaixo */
+.teclado-aberto .folha {
+  padding-bottom: 16px;
 }
 
 .folha-lista {
